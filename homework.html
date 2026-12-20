@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="hub.css">
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.btn{font:700 16px var(--body);min-height:46px;padding:0 20px;border-radius:999px;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.count{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 14px}
+.list{display:flex;flex-direction:column;gap:14px}
+.task{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.box{width:48px;height:48px;border-radius:14px;border:3px solid var(--ink);background:#fff;font-size:28px;line-height:1;cursor:pointer;color:var(--ink)}
+.task.done{box-shadow:none;opacity:.75}
+.task.done .box{background:var(--mint)}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
+.subj{font-weight:700;font-size:14px;color:var(--mute)}
+.t{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.2;overflow-wrap:anywhere}
+.note{margin:4px 0 0;color:var(--mute)}
+.due{display:inline-block;margin-top:6px;font-weight:700;font-size:14px;padding:2px 12px;border-radius:999px;background:#FFE9B0;border:2px solid var(--ink)}
+.due.late{background:#FFD3CF}
+.new{display:inline-block;margin-left:6px;font-size:13px;font-weight:800;color:#fff;background:var(--purple);border-radius:999px;padding:1px 10px;vertical-align:middle}
+h2{font-family:var(--display);font-weight:800;font-size:24px;margin:30px 0 10px}
+.empty{padding:22px;border:3px dashed var(--ink);border-radius:20px;text-align:center;color:var(--mute)}
+.foot{margin-top:30px;color:var(--mute);font-size:14px}
+.print-only{display:none}
+@media print{
+  body{background:#fff;font-size:15px}
+  .back,.tools,.foot,.hello,#doneWrap,.box,.new{display:none!important}
+  .print-only{display:block}
+  .task{box-shadow:none;border:2px solid #000;page-break-inside:avoid;grid-template-columns:30px 1fr}
+  .task::before{content:"";width:22px;height:22px;border:2px solid #000;border-radius:4px}
+  h1{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" id="back" href="index.html">← Home</a>
+  <h1 id="title">My homework</h1>
+  <p class="hello" id="hello">Tick each task when it's finished.</p>
+  <p class="print-only" id="printDate"></p>
+  <div class="tools">
+    <button class="btn" type="button" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="list" id="todo"></div>
+  <div id="doneWrap"><h2>Done ✓</h2><div class="list" id="done"></div></div>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="homework.js"></script>
+<script>
+(function () {
+  var KIDS = { bryan: { name: 'Bryan', back: 'bryan/index.html', color: 'var(--purple)' }, jordan: { name: 'Jordan', back: 'jordan.html', color: 'var(--mint)' } };
+  var kid = 'jordan';
+  try { var q = new URLSearchParams(location.search).get('kid'); if (KIDS[q]) kid = q; } catch (e) {}
+  var K = KIDS[kid], $ = function (id) { return document.getElementById(id); };
+  var SEEN = 'homework_seen_' + kid;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nice(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  document.title = K.name + "'s homework";
+  $('title').textContent = K.name + "'s homework";
+  $('title').style.color = K.color;
+  $('back').href = K.back;
+  $('printDate').textContent = 'Printed ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  var seen = {};
+  try { seen = JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (e) {}
+
+  function card(i) {
+    var today = Homework.today();
+    var due = i.due ? '<span class="due' + (!i.done && i.due < today ? ' late' : '') + '">' + (i.due === today ? 'Due today' : 'Due ' + nice(i.due)) + '</span>' : '';
+    return '<div class="task' + (i.done ? ' done' : '') + '">' +
+      '<button class="box" type="button" data-id="' + esc(i.id) + '" aria-pressed="' + !!i.done + '" aria-label="' + (i.done ? 'Mark not done: ' : 'Mark done: ') + esc(i.title) + '">' + (i.done ? '✓' : '') + '</button>' +
+      '<div>' + (i.subject ? '<div class="subj">' + esc(i.subject) + '</div>' : '') +
+      '<div class="t">' + esc(i.title) + (!i.done && !seen[i.id] ? '<span class="new">NEW</span>' : '') + '</div>' +
+      (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '') + due + '</div></div>';
+  }
+  function render(d) {
+    var open = d.items.filter(function (i) { return !i.done; }).sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; });
+    var done = d.items.filter(function (i) { return i.done; }).sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); }).slice(0, 10);
+    $('count').textContent = open.length ? open.length + (open.length === 1 ? ' task to do' : ' tasks to do') : '';
+    $('todo').innerHTML = open.length ? open.map(card).join('') : '<div class="empty">🎉 No homework right now!</div>';
+    $('done').innerHTML = done.map(card).join('');
+    $('doneWrap').hidden = !done.length;
+    $('foot').textContent = Homework.online ? '☁️ Saved online, so Mum can see your ticks.' : '⚠️ Offline: ticks are kept on this device for now.';
+    // Everything shown now counts as seen, so the NEW tag and the home-page badge go away next time.
+    open.forEach(function (i) { seen[i.id] = 1; });
+    try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {}
+  }
+  $('todo').addEventListener('click', tick); $('done').addEventListener('click', tick);
+  function tick(e) {
+    var b = e.target.closest('.box'); if (!b) return;
+    var id = b.getAttribute('data-id');
+    b.disabled = true;
+    Homework.change(kid, function (d) {
+      d.items.forEach(function (i) { if (i.id === id) { i.done = !i.done; i.doneAt = i.done ? Date.now() : null; } });
+    }).then(render);
+  }
+  Homework.load(kid).then(render);
+})();
+</script>
+</body>
+</html>
