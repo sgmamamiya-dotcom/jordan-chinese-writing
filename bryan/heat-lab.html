@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keeping Drinks Hot Lab — Bryan's Science Lab</title>
+  <link rel="stylesheet" href="../hub.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="lab-kit.css" />
+</head>
+<body>
+  <script src="lab-kit.js"></script>
+  <script>
+    // Hot water (80 °C) cools towards room temperature (30 °C) — Newton's law of cooling.
+    // A better conductor of heat loses heat faster (bigger k). A lid cuts heat loss.
+    const ROOM = 30, START = 80;
+    const cups = {
+      metal:   { label: "Metal",   emoji: "🥫", k: 0.080, conductor: "Good conductor",  color: "#B8BCC8" },
+      glass:   { label: "Glass",   emoji: "🥛", k: 0.045, conductor: "Fairly poor conductor", color: "#CDEBFF" },
+      plastic: { label: "Plastic", emoji: "🥤", k: 0.035, conductor: "Poor conductor",  color: "#8FD3A8" },
+      foam:    { label: "Foam",    emoji: "☕", k: 0.012, conductor: "Very poor conductor (insulator)", color: "#FFF8EC" }
+    };
+    const kOf = (cup, lid) => cups[cup].k * (lid === "on" ? 0.6 : 1);
+    const tempAt = (cup, lid, t) => ROOM + (START - ROOM) * Math.exp(-kOf(cup, lid) * t);
+    const r1 = x => Math.round(x * 10) / 10;
+
+    LabKit.start({
+      id: "heat",
+      emoji: "☕",
+      title: "Keeping Drinks Hot — Virtual Lab",
+      subtitle: "P4 · Energy (Heat) — Predict → Test on the bench → Explain like a PSLE Examiner",
+      topicLabel: "P4 · Heat — Conductors and Insulators",
+      initial: { cup: "metal", lid: "off", minutes: 20 },
+      controls: [
+        { type: "chips", key: "cup", label: "Cup:", options: Object.entries(cups).map(([id, c]) => ({ id, label: `${c.emoji} ${c.label}` })) },
+        { type: "chips", key: "lid", label: "Lid:", options: [{ id: "off", label: "No lid" }, { id: "on", label: "🧢 With lid" }] },
+        { type: "slider", key: "minutes", label: "Time waited", min: 0, max: 40, step: 5, unit: "min" }
+      ],
+      predict: {
+        question: "Each cup starts with the same amount of hot water at 80 °C. Which cup will keep the water <u>hottest</u> after 20 minutes?",
+        options: Object.entries(cups).map(([id, c]) => ({ id, label: `${c.emoji} ${c.label} cup` }))
+      },
+      canvasTitle: "Step 2 · Live Thermometer (Real Physics)",
+      canvasHeight: 240,
+
+      compute(s) {
+        const c = cups[s.cup];
+        const temp = r1(tempAt(s.cup, s.lid, s.minutes));
+        return { cup: s.cup, cupLabel: c.label, conductor: c.conductor, lid: s.lid, minutes: s.minutes, tempC: temp, dropC: r1(START - temp) };
+      },
+
+      draw(ctx, w, h, s, r) {
+        ctx.fillStyle = "#161133";
+        ctx.fillRect(0, 0, w, h);
+        const floorY = h - 30;
+        ctx.fillStyle = "#2E2561";
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        // ---- Cup ----
+        const cx = Math.max(76, Math.min(110, w * 0.2)), cupW = 74, cupH = 96, topY = floorY - cupH;
+        const hot = (r.tempC - ROOM) / (START - ROOM); // 1 = 80 °C, 0 = room temp
+        // heat arrows leaving the cup: more when losing heat faster
+        const rate = kOf(s.cup, s.lid) * (r.tempC - ROOM); // °C per minute
+        const arrows = Math.max(0, Math.min(6, Math.round(rate * 1.6)));
+        ctx.strokeStyle = "#FF6B4A";
+        ctx.fillStyle = "#FF6B4A";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < arrows; i++) {
+          const side = i % 2 ? 1 : -1;
+          const y = topY + 22 + Math.floor(i / 2) * 26;
+          const x0 = cx + side * (cupW / 2 + 4), x1 = x0 + side * 26;
+          ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x1 + side * 6, y); ctx.lineTo(x1, y - 5); ctx.lineTo(x1, y + 5); ctx.closePath(); ctx.fill();
+        }
+        // steam
+        if (s.lid === "off" && r.tempC > 45) {
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = 2;
+          const n = r.tempC > 65 ? 3 : r.tempC > 55 ? 2 : 1;
+          for (let i = 0; i < n; i++) {
+            const x = cx - 18 + i * 18;
+            ctx.beginPath();
+            ctx.moveTo(x, topY - 6);
+            ctx.bezierCurveTo(x - 8, topY - 18, x + 8, topY - 28, x, topY - 40);
+            ctx.stroke();
+          }
+        }
+        // cup body
+        ctx.fillStyle = cups[s.cup].color;
+        ctx.strokeStyle = "#1D1640";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - cupW / 2, topY);
+        ctx.lineTo(cx + cupW / 2, topY);
+        ctx.lineTo(cx + cupW / 2 - 9, floorY);
+        ctx.lineTo(cx - cupW / 2 + 9, floorY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // water (red when hot → blue when cool)
+        const red = Math.round(80 + 175 * hot), blue = Math.round(220 - 150 * hot);
+        ctx.fillStyle = `rgb(${red}, ${Math.round(110 + 20 * hot)}, ${blue})`;
+        ctx.beginPath();
+        ctx.moveTo(cx - cupW / 2 + 5, topY + 14);
+        ctx.lineTo(cx + cupW / 2 - 5, topY + 14);
+        ctx.lineTo(cx + cupW / 2 - 12, floorY - 4);
+        ctx.lineTo(cx - cupW / 2 + 12, floorY - 4);
+        ctx.closePath();
+        ctx.fill();
+        if (s.lid === "on") {
+          ctx.fillStyle = "#FFC93C";
+          ctx.fillRect(cx - cupW / 2 - 5, topY - 9, cupW + 10, 10);
+          ctx.strokeRect(cx - cupW / 2 - 5, topY - 9, cupW + 10, 10);
+        }
+
+        // ---- Thermometer ----
+        const tx = cx + cupW / 2 + 52, tTop = 20, tBot = floorY - 16;
+        ctx.fillStyle = "#F7F5FF";
+        ctx.fillRect(tx - 6, tTop, 12, tBot - tTop);
+        ctx.beginPath(); ctx.arc(tx, tBot + 4, 11, 0, Math.PI * 2); ctx.fill();
+        const scaleY = t => tBot - ((t - 20) / 70) * (tBot - tTop - 6);
+        ctx.fillStyle = "#E03E3E";
+        ctx.fillRect(tx - 3, scaleY(r.tempC), 6, tBot - scaleY(r.tempC) + 4);
+        ctx.beginPath(); ctx.arc(tx, tBot + 4, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 10px system-ui, sans-serif";
+        ctx.fillStyle = "#E4DAFF";
+        ctx.textAlign = "left";
+        [30, 50, 70, 90].forEach(t => ctx.fillText(`${t}°`, tx + 10, scaleY(t) + 3));
+        ctx.font = "bold 14px system-ui, sans-serif";
+        ctx.fillStyle = "#FFC93C";
+        ctx.textAlign = "center";
+        ctx.fillText(`${r.tempC} °C`, tx, 14);
+
+        // ---- Cooling graph ----
+        const gx0 = tx + 52, gx1 = w - 14, gy0 = 22, gy1 = floorY - 6;
+        if (gx1 - gx0 > 70) {
+          const X = t => gx0 + (t / 40) * (gx1 - gx0);
+          const Y = t => gy1 - ((t - 20) / 70) * (gy1 - gy0);
+          ctx.strokeStyle = "#5B2BD9";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
+          // other cups faint
+          Object.keys(cups).forEach(id => {
+            ctx.strokeStyle = id === s.cup ? "#FFC93C" : "rgba(228, 218, 255, 0.25)";
+            ctx.lineWidth = id === s.cup ? 3 : 1.5;
+            ctx.beginPath();
+            for (let t = 0; t <= 40; t += 1) {
+              const px = X(t), py = Y(tempAt(id, s.lid, t));
+              t ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+            }
+            ctx.stroke();
+            ctx.fillStyle = id === s.cup ? "#FFC93C" : "rgba(228, 218, 255, 0.5)";
+            ctx.font = "bold 10px system-ui, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(cups[id].label, gx1, Y(tempAt(id, s.lid, 40)) - 4);
+          });
+          // current point
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(X(s.minutes), Y(r.tempC), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 11px system-ui, sans-serif";
+          ctx.fillStyle = "#E4DAFF";
+          ctx.textAlign = "center";
+          ctx.fillText("Time (min) →", (gx0 + gx1) / 2, floorY + 20);
+          ctx.textAlign = "left";
+          ctx.fillText("Temp", gx0 + 4, gy0 - 6);
+        }
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#FFC93C";
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.fillText(`${cups[s.cup].label} cup`, cx, floorY + 20);
+      },
+
+      readout: r => `${r.tempC} °C after ${r.minutes} min (dropped ${r.dropC} °C)`,
+      foot: { label: "Cup material", value: r => r.conductor + " of heat" },
+      table: [
+        { h: "Cup", v: t => `${cups[t.cup].emoji} ${t.cupLabel}` },
+        { h: "Conductor of heat?", v: t => t.conductor },
+        { h: "Lid", v: t => t.lid === "on" ? "Yes" : "No" },
+        { h: "Time", v: t => `${t.minutes} min` },
+        { h: "Water Temp", v: t => `${t.tempC} °C` },
+        { h: "Drop", v: t => `${t.dropC} °C` }
+      ],
+      logMsg: (r, n) => `Logged Trial #${n}: ${r.cupLabel} cup, ${r.lid === "on" ? "with" : "no"} lid, ${r.minutes} min → ${r.tempC} °C.`,
+
+      missions: [
+        {
+          text: "🎯 Mission 1: Log the metal cup AND the foam cup, both at 20 minutes with no lid. Which is hotter?",
+          check: (s, r, tr) => ["metal", "foam"].every(c => tr.some(t => t.cup === c && t.minutes === 20 && t.lid === "off"))
+        },
+        {
+          text: "🎯 Mission 2: Fair test! Log all 4 cups at the SAME time and the SAME lid setting.",
+          check: (s, r, tr) => [...LabKit.groupBy(tr, t => `${t.minutes}|${t.lid}`).values()].some(g => new Set(g.map(t => t.cup)).size === 4)
+        },
+        {
+          text: "🎯 Mission 3: Does a lid help? Log the same cup at the same time, once with a lid and once without.",
+          check: (s, r, tr) => [...LabKit.groupBy(tr, t => `${t.cup}|${t.minutes}`).values()].some(g => new Set(g.map(t => t.lid)).size === 2)
+        }
+      ],
+
+      coach: {
+        compare(pred, s, r) {
+          const foam20 = r1(tempAt("foam", s.lid, 20)), metal20 = r1(tempAt("metal", s.lid, 20));
+          if (pred === "foam") {
+            return { score: 1, reply: `Spot on! Foam is a very poor conductor of heat, so heat is lost from the hot water to the surroundings slowly. After 20 min the foam cup is still ${foam20} °C, but the metal cup drops to ${metal20} °C.` };
+          }
+          if (pred === "metal") {
+            return { score: 0, reply: `Look at the thermometer! Metal is a GOOD conductor of heat, so heat flows quickly out of the hot water — it cools the fastest (${metal20} °C after 20 min). Now try the foam cup at 20 min.` };
+          }
+          return { score: 0, reply: `Good thinking — ${cups[pred].label.toLowerCase()} is a poor conductor, but not the poorest! Set Time to 20 min and compare it with the foam cup (${foam20} °C).` };
+        },
+        conclude(trials) {
+          const groups = [...LabKit.groupBy(trials, t => `${t.minutes}|${t.lid}`).values()].filter(g => new Set(g.map(t => t.cup)).size >= 2);
+          const tip = new Set(trials.map(t => `${t.minutes}|${t.lid}`)).size > 1
+            ? "Only compare cups that waited the same time with the same lid setting — that keeps it a fair test."
+            : "Great fair test! You kept the time and lid the same and changed only the cup material.";
+          if (groups.length) {
+            const g = groups.sort((a, b) => b.length - a.length)[0].slice().sort((a, b) => b.tempC - a.tempC);
+            const hi = g[0], lo = g[g.length - 1];
+            return {
+              reply: `After ${hi.minutes} minutes (${hi.lid === "on" ? "with" : "without"} a lid), the water in the ${hi.cupLabel.toLowerCase()} cup was the hottest (${hi.tempC} °C) and the water in the ${lo.cupLabel.toLowerCase()} cup was the coolest (${lo.tempC} °C). The poorer the cup is as a conductor of heat, the more slowly heat is lost from the hot water to the surroundings.`,
+              tip
+            };
+          }
+          const lidPair = [...LabKit.groupBy(trials, t => `${t.cup}|${t.minutes}`).values()].find(g => new Set(g.map(t => t.lid)).size === 2);
+          if (lidPair) {
+            const on = lidPair.find(t => t.lid === "on"), off = lidPair.find(t => t.lid === "off");
+            return { reply: `With a lid, the ${on.cupLabel.toLowerCase()} cup stayed at ${on.tempC} °C, but without a lid it dropped to ${off.tempC} °C after ${on.minutes} min. The lid reduces heat loss from the hot water to the surroundings.`, tip };
+          }
+          return { reply: "To compare cups, log at least 2 different cups with the same time and the same lid setting.", tip: "Change only ONE thing (the cup) and keep everything else the same." };
+        },
+        chat(low, s, r) {
+          const c = cups[s.cup];
+          if (low.includes("hint")) return "Count the red heat arrows leaving the cup. Which cup material lets out the fewest arrows? That's the one losing heat most slowly.";
+          if (low.includes("real-life") || low.includes("home")) return "With an adult, pour warm tap water into a metal mug and a plastic mug. Touch the outside of each after 1 minute — the metal one feels warmer because heat travels through it quickly!";
+          if (low.includes("lid")) return "A lid stops hot steam and warm air escaping from the top, so less heat is lost to the surroundings. Try the same cup with and without the lid!";
+          if (low.includes("insulator") || low.includes("conductor")) return "A good conductor of heat (like metal) lets heat flow through it quickly. A poor conductor (an insulator, like foam) lets heat flow through slowly, so it keeps hot things hot.";
+          if (low.includes("cold") || low.includes("ice")) return "Same idea in reverse! A foam box keeps ice cold because foam is a poor conductor — heat from the warm surroundings flows in slowly.";
+          if (s.minutes === 0) return "At 0 minutes every cup is 80 °C. Slide the Time waited slider to see how fast each cup cools!";
+          return `Heat always flows from a hotter place to a cooler place. The hot water (${r.tempC} °C now) loses heat through the ${c.label.toLowerCase()} cup to the cooler air (${ROOM} °C). ${c.label} is a ${c.conductor.toLowerCase()} of heat, so the water has dropped ${r.dropC} °C in ${r.minutes} min.`;
+        }
+      },
+      quick: [
+        { label: "Why did that happen?", msg: "Why did that happen?" },
+        { label: "Give me a hint", msg: "Give me a hint without telling the full answer." },
+        { label: "Real-life tip", msg: "Give me one safe real-life example or home activity I can try." }
+      ],
+      psle: {
+        question: "Bryan poured the same amount of hot water at 80 °C into a metal cup and a foam cup. After 20 minutes, the water in the foam cup was hotter. Explain why.",
+        points: [
+          { label: "foam is a poor conductor of heat", any: ["poor conductor", "bad conductor", "insulator", "not a good conductor"] },
+          { label: "less heat is lost from the hot water to the surroundings", any: ["less heat", "heat is lost", "heat was lost", "lose heat", "loses heat", "lost heat", "heat loss", "heat lost", "more slowly", "slower rate"] }
+        ],
+        weak: "Because foam is thick and it keeps the water warm.",
+        strong: "Foam is a poor conductor of heat. Heat from the hot water is lost to the surroundings more slowly through the foam cup than through the metal cup, which is a good conductor of heat.",
+        model: "Foam is a poor conductor of heat, so heat is lost from the hot water to the surroundings more slowly than through the metal cup, which is a good conductor of heat.",
+        good: "Excellent! You named foam as a poor conductor of heat AND explained that heat is lost from the hot water to the surroundings more slowly.",
+        saveQ: "Explain why the water in the foam cup stayed hotter than the water in the metal cup."
+      },
+      greeting: "Hi Bryan! I'm Prof. Hoot. Pick your prediction in Step 1, then try each cup and slide the time to watch the water cool. Watch the red heat arrows!"
+    });
+  </script>
+</body>
+</html>
