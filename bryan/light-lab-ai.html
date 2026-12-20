@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Light &amp; Shadows AI Lab — Bryan's Science Lab</title>
+  <link rel="stylesheet" href="../hub.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EFE9FF;
+      --ink: #1D1640;
+      --purple: #5B2BD9;
+      --mute: #5F5880;
+      --yellow: #FFC93C;
+      --energy: #D2780F;
+      --card: #FFFFFF;
+      --display: "Baloo 2", system-ui, sans-serif;
+      --body: "Nunito Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 52px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .back {
+      color: var(--mute);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .back:hover { color: var(--ink); }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      white-space: nowrap;
+    }
+    .badge.yellow { background: var(--yellow); }
+    .badge.green { background: #E5F5EA; color: #1f7a3f; }
+    .badge.warn { background: #FFF7DD; color: #8A5B00; }
+
+    select.provider-pick {
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .banner {
+      background: #FFF6D6;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 5px 0 var(--ink);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .banner h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(22px, 4vw, 30px);
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--energy);
+      border: 2px solid var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .banner p {
+      margin: 3px 0 0;
+      color: var(--mute);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .mission {
+      background: #FFF7DD;
+      border-left: 6px solid var(--yellow);
+      border-top: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 6px 0 var(--ink);
+      padding: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #ECE7FA;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      font-family: var(--body);
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pill:hover { background: #F4F1FF; }
+    .pill[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+    }
+    .pill.sm {
+      min-height: 32px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+    }
+
+    .btn {
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .btn.yellow { background: var(--yellow); color: var(--ink); }
+    .btn.purple { background: var(--purple); color: #fff; }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .out {
+      background: #F4F1FF;
+      border: 2px solid #D9D0F5;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .out h3 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .canvas-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #161133;
+      margin: 12px 0;
+    }
+
+    .canvas-bar {
+      background: #2A2057;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .canvas-bar .readout {
+      color: var(--yellow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    canvas#rayCanvas {
+      display: block;
+      width: 100%;
+      height: 225px;
+    }
+
+    .controls {
+      background: #FAF8FF;
+      border: 2px solid #E3DCF8;
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .sliders { grid-template-columns: 1fr; }
+    }
+
+    .slider-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .slider-head span:last-child {
+      color: var(--purple);
+      font-family: ui-monospace, monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    .ctrl-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* AI Buddy Card */
+    .buddy {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .buddy-head {
+      background: var(--purple);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .buddy-head strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .buddy-head small {
+      display: block;
+      font-size: 12px;
+      color: #E4DAFF;
+    }
+    .buddy-msgs {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 240px;
+      max-height: 330px;
+      overflow-y: auto;
+      background: #FDFCFF;
+      font-size: 13.5px;
+    }
+    .msg {
+      padding: 8px 11px;
+      border: 2px solid var(--ink);
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg.ai {
+      background: #F4F1FF;
+      border-radius: 14px 14px 14px 4px;
+      align-self: flex-start;
+      max-width: 94%;
+    }
+    .msg.kid {
+      background: #FFF6D6;
+      border-radius: 14px 14px 4px 14px;
+      align-self: flex-end;
+      max-width: 88%;
+    }
+    .msg .who {
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      color: var(--purple);
+    }
+    .msg.kid .who { color: #8A5B00; }
+    .msg .meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--mute);
+      font-weight: 700;
+    }
+
+    .quick-row {
+      padding: 8px 10px;
+      background: #F4F1FF;
+      border-top: 2px solid #ECE7FA;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 9px 10px;
+      border-top: 2px solid #ECE7FA;
+      background: #fff;
+    }
+    .chat-form input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--body);
+      font-size: 13.5px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+    table.res {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.res th {
+      background: #F4F1FF;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    table.res td {
+      padding: 8px 10px;
+      border-bottom: 1.5px solid #E3DCF8;
+    }
+
+    textarea.psle {
+      width: 100%;
+      font-family: var(--body);
+      font-size: 15px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      margin: 10px 0;
+      resize: vertical;
+    }
+
+    .fb {
+      margin-top: 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .fb.good { background: #E5F5EA; }
+    .fb.mid { background: #FFF7DD; }
+    .fb.bad { background: #FBE7E7; }
+
+    .kw {
+      display: inline-block;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 1px 7px;
+      font-weight: 800;
+      font-size: 12.5px;
+      margin: 2px 3px 2px 0;
+    }
+
+    .mistake-card {
+      background: #F4F1FF;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .mistake-card .tip {
+      margin-top: 6px;
+      background: #FFF7DD;
+      border-left: 4px solid var(--yellow);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .hidden { display: none !important; }
+    .small-mute { font-size: 13px; color: var(--mute); font-weight: 700; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Top Nav -->
+    <div class="topbar">
+      <a class="back" href="science.html">← Bryan's Science Lab</a>
+      <div class="status-row">
+        <select id="providerSelect" class="provider-pick" aria-label="AI coach model">
+          <option value="auto">🤖 Auto (Claude → GPT)</option>
+          <option value="claude">Claude</option>
+          <option value="openai">GPT</option>
+        </select>
+        <span id="aiStatus" class="badge warn">AI: Ready to connect</span>
+        <span id="xpBadge" class="badge yellow">⭐ 0 Lab Points</span>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <div class="banner">
+      <div>
+        <h1><span class="dot"></span> 🔦 Light &amp; Shadows — AI Virtual Lab</h1>
+        <p>P4 · Energy — Predict → Test on the bench → Explain like a PSLE Examiner</p>
+      </div>
+      <button id="newMissionBtn" type="button" class="pill sm">🎲 New Mission</button>
+    </div>
+
+    <!-- Mission Bar -->
+    <div class="mission">
+      <span id="missionText">🎯 Mission 1: Move the apple closer to the torch to make a giant shadow at least 26 cm tall, then log 2 trials!</span>
+      <span id="missionStatus" class="badge">In progress</span>
+    </div>
+
+    <!-- Main Panel -->
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button type="button" class="pill" aria-pressed="true" data-tab="lab">🧪 Experiment + AI Buddy</button>
+        <button type="button" class="pill" aria-pressed="false" data-tab="table">📊 Data Log (<span id="trialCount">0</span>)</button>
+        <button type="button" class="pill" aria-pressed="false" data-tab="psle">📝 PSLE Explain</button>
+        <button type="button" class="pill" aria-pressed="false" data-tab="mistakes">📒 Lab Mistakes (<span id="mistakeCount">0</span>)</button>
+      </div>
+
+      <!-- TAB 1: Experiment + AI Buddy -->
+      <section id="tab-lab">
+        <div class="lab-grid">
+
+          <!-- Left: Predict + Simulation -->
+          <div>
+            <div class="out">
+              <div class="flex-between">
+                <h3>Step 1 · Predict first!</h3>
+                <span id="predictBadge" class="small-mute">Pick one before testing</span>
+              </div>
+              <p style="margin: 4px 0 8px; font-size: 14px; font-weight: 700;">
+                If you move the <span id="predObjName">apple</span> <u>closer</u> to the torch, what happens to its shadow on the screen?
+              </p>
+              <div class="chips" id="predictChips">
+                <button type="button" class="pill sm" aria-pressed="false" data-pred="bigger">Gets bigger</button>
+                <button type="button" class="pill sm" aria-pressed="false" data-pred="smaller">Gets smaller</button>
+                <button type="button" class="pill sm" aria-pressed="false" data-pred="same">Stays the same</button>
+                <button type="button" class="pill sm" aria-pressed="false" data-pred="none">No shadow</button>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-bar">
+                <span>Step 2 · Live Ray Diagram (Real Physics)</span>
+                <span id="liveReadout" class="readout">Shadow: 18.0 cm</span>
+              </div>
+              <canvas id="rayCanvas"></canvas>
+            </div>
+
+            <div class="controls">
+              <div class="chips">
+                <strong style="font-size: 13px; margin-right: 4px;">Material:</strong>
+                <button type="button" class="pill sm" aria-pressed="true" data-mat="opaque">🍎 Apple (Opaque)</button>
+                <button type="button" class="pill sm" aria-pressed="false" data-mat="translucent">🥤 Frosted Cup (Translucent)</button>
+                <button type="button" class="pill sm" aria-pressed="false" data-mat="transparent">🥛 Clear Glass (Transparent)</button>
+              </div>
+
+              <div class="sliders">
+                <label class="slider-label">
+                  <div class="slider-head">
+                    <span>Torch → Object</span>
+                    <span id="distObjVal">30 cm</span>
+                  </div>
+                  <input id="distObj" type="range" min="15" max="55" value="30" />
+                </label>
+                <label class="slider-label">
+                  <div class="slider-head">
+                    <span>Object → Screen</span>
+                    <span id="distScrVal">30 cm</span>
+                  </div>
+                  <input id="distScr" type="range" min="15" max="55" value="30" />
+                </label>
+              </div>
+
+              <div class="ctrl-foot">
+                <div class="small-mute">Shadow: <strong id="shadowType" style="color: var(--ink);">Dark &amp; sharp</strong></div>
+                <div class="chips">
+                  <button id="checkPredBtn" type="button" class="btn purple">🤖 Check Prediction</button>
+                  <button id="logTrialBtn" type="button" class="btn yellow">+ Log Trial</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Prof. Hoot AI Lab Buddy -->
+          <div class="buddy">
+            <div class="buddy-head">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:24px;">🦉</span>
+                <div>
+                  <strong>Prof. Hoot — AI Lab Buddy</strong>
+                  <small>Sees your live setup &amp; coaches gently</small>
+                </div>
+              </div>
+              <span class="badge yellow" style="font-size:11.5px; padding:2px 8px;">Socratic</span>
+            </div>
+
+            <div id="chatBox" class="buddy-msgs"></div>
+
+            <div class="quick-row">
+              <button type="button" class="pill sm" data-quick="Why did that happen?">Why did that happen?</button>
+              <button type="button" class="pill sm" data-quick="Give me a hint without telling the full answer.">Give me a hint</button>
+              <button type="button" class="pill sm" data-quick="Give me one safe real-life example or home activity I can try with a torch.">Real-life tip</button>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" type="text" maxlength="500" placeholder="Ask Prof. Hoot anything…" />
+              <button id="chatSendBtn" type="submit" class="btn yellow">Send</button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: Data Table -->
+      <section id="tab-table" class="hidden">
+        <div class="flex-between">
+          <h3 style="margin:0; font-family:var(--display); font-size:22px;">My Experiment Data Log</h3>
+          <div class="chips">
+            <button id="clearTrialsBtn" type="button" class="pill sm">Clear log</button>
+            <button id="aiConcludeBtn" type="button" class="btn purple">✨ AI Write My Conclusion</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="res">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Object</th>
+                <th>Material</th>
+                <th>Torch → Obj</th>
+                <th>Obj → Screen</th>
+                <th>Shadow Height</th>
+                <th>Observation</th>
+              </tr>
+            </thead>
+            <tbody id="trialTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="aiConclusionBox" class="out hidden" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- TAB 3: PSLE Open-Ended Challenge -->
+      <section id="tab-psle" class="hidden">
+        <div class="out">
+          <div style="font-size:12.5px; font-weight:800; color:var(--energy);">PSLE Open-Ended Question (2 marks)</div>
+          <p style="margin:4px 0 0; font-weight:800; font-size:15.5px;">
+            Bryan moved the apple closer to the torch while keeping the screen in the same position. Explain why the shadow on the screen became bigger.
+          </p>
+        </div>
+
+        <div class="chips" style="margin-top:10px;">
+          <span class="small-mute">Try a sample:</span>
+          <button type="button" class="pill sm" data-sample="weak">Weak answer</button>
+          <button type="button" class="pill sm" data-sample="strong">Strong answer</button>
+        </div>
+
+        <textarea id="psleInput" class="psle" rows="4" maxlength="600" placeholder="Type your PSLE explanation here…"></textarea>
+
+        <div class="chips">
+          <button id="gradePsleBtn" type="button" class="btn purple">🤖 Mark My Answer (PSLE Style)</button>
+          <button id="saveMistakeBtn" type="button" class="btn yellow hidden">📒 Save to Lab Mistakes</button>
+        </div>
+
+        <div id="psleFeedback" class="fb hidden"></div>
+      </section>
+
+      <!-- TAB 4: Saved Mistakes -->
+      <section id="tab-mistakes" class="hidden">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <h3 style="margin:0; font-family:var(--display); font-size:22px;">📒 Saved Lab Mistakes</h3>
+          <div class="chips">
+            <a class="pill sm" href="science-mistakes.html" style="text-decoration:none;">Open School Paper Mistakes →</a>
+            <button id="clearMistakesBtn" type="button" class="pill sm">Clear all</button>
+          </div>
+        </div>
+        <p class="small-mute" style="margin:0 0 12px;">
+          Saved in your browser on this device so Bryan can revisit weak open-ended explanations before exams.
+        </p>
+        <div id="mistakesList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api/lab-coach";
+    const LS_TRIALS = "bryan_light_lab_trials_v1";
+    const LS_MISTAKES = "bryan_light_lab_mistakes_v1";
+    const LS_POINTS = "bryan_light_lab_points_v1";
+
+    const materials = {
+      opaque:      { label: "Apple",       emoji: "🍎", shadowText: "Dark & sharp", alpha: 0.92, blocks: "all" },
+      translucent: { label: "Frosted Cup", emoji: "🥤", shadowText: "Faint & blurry", alpha: 0.36, blocks: "some" },
+      transparent: { label: "Clear Glass", emoji: "🥛", shadowText: "No dark shadow (light passes through)", alpha: 0.05, blocks: "none" }
+    };
+
+    const state = {
+      material: "opaque",
+      distObj: 30,
+      distScr: 30,
+      objectHeightCm: 9,
+      prediction: null,
+      points: Number(localStorage.getItem(LS_POINTS) || 0),
+      trials: loadJSON(LS_TRIALS, []),
+      mistakes: loadJSON(LS_MISTAKES, []),
+      missionIndex: 0,
+      missionDone: false,
+      lastPsleDraft: "",
+      lastPsleTip: ""
+    };
+
+    const missions = [
+      {
+        text: "🎯 Mission 1: Move the apple closer to the torch to make a giant shadow at least 26 cm tall, then log 2 trials!",
+        check: () => state.material === "opaque" && computePhysics().shadowHeightCm >= 26 && state.trials.length >= 2
+      },
+      {
+        text: "🎯 Mission 2: Test all 3 materials (opaque, translucent, transparent) and log at least 1 trial for each!",
+        check: () => {
+          const mats = new Set(state.trials.map(t => t.material));
+          return mats.has("opaque") && mats.has("translucent") && mats.has("transparent");
+        }
+      },
+      {
+        text: "🎯 Mission 3: Keep Object → Screen at 30 cm and log a fair test with the apple at two different Torch → Object distances!",
+        check: () => {
+          const sameScr = state.trials.filter(t => t.material === "opaque" && t.objectToScreenCm === 30);
+          return new Set(sameScr.map(t => t.torchToObjectCm)).size >= 2;
+        }
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(LS_TRIALS, JSON.stringify(state.trials));
+        localStorage.setItem(LS_MISTAKES, JSON.stringify(state.mistakes));
+        localStorage.setItem(LS_POINTS, String(state.points));
+      } catch { /* ignore storage quota issues */ }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // ---------- Deterministic Physics (Single Source of Truth) ----------
+    function computePhysics() {
+      const m = materials[state.material];
+      const totalDist = state.distObj + state.distScr;
+      const rawShadow = state.objectHeightCm * (totalDist / state.distObj);
+      const shadowCm = state.material === "transparent" ? 0 : Math.round(rawShadow * 10) / 10;
+      const magnification = state.material === "transparent" ? 0 : Math.round((totalDist / state.distObj) * 100) / 100;
+      return {
+        experiment: "light_and_shadows",
+        level: "P4",
+        object: m.label,
+        material: state.material,
+        lightBlocked: m.blocks,
+        torchToObjectCm: state.distObj,
+        objectToScreenCm: state.distScr,
+        objectHeightCm: state.objectHeightCm,
+        shadowHeightCm: shadowCm,
+        magnification,
+        shadowAppearance: m.shadowText
+      };
+    }
+
+    // ---------- AI Bridge (calls Vercel /api/lab-coach with graceful local fallback) ----------
+    const aiStatus = document.getElementById("aiStatus");
+    const providerSelect = document.getElementById("providerSelect");
+
+    function setAiStatus(text, cls) {
+      aiStatus.textContent = text;
+      aiStatus.className = `badge ${cls}`;
+    }
+
+    async function askCoach({ mode, studentMessage }) {
+      const payload = {
+        mode,
+        provider: providerSelect.value,
+        prediction: state.prediction,
+        simState: computePhysics(),
+        trials: state.trials.slice(-15),
+        studentMessage
+      };
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        const label = data.provider === "openai" ? "GPT" : "Claude";
+        setAiStatus(
+          data.fallbackUsed ? `🟢 ${label} (fallback)` : `🟢 ${label} Live`,
+          "green"
+        );
+        return { ...data, isLive: true };
+      } catch (err) {
+        setAiStatus("🟡 Local fallback", "warn");
+        return { ...localFallback(mode, studentMessage), isLive: false, fallbackReason: err.message };
+      }
+    }
+
+    function localFallback(mode, msg) {
+      const phys = computePhysics();
+      const low = (msg || "").toLowerCase();
+
+      if (mode === "compare_prediction") {
+        if (state.material === "transparent") {
+          return state.prediction === "none"
+            ? { reply: "Spot on! Clear glass is transparent, so light passes straight through and no dark shadow forms.", score: 1, missingKeywords: [], tip: "" }
+            : { reply: "Look closely at the screen! You switched to Clear Glass (transparent), so light passes straight through instead of being blocked.", score: 0, missingKeywords: [], tip: "Switch back to the Apple to test an opaque object." };
+        }
+        if (state.prediction === "bigger") {
+          return { reply: `Nailed it! Moving the ${phys.object.toLowerCase()} closer to the torch blocks a wider beam of straight-line light rays, creating a bigger shadow (now ${phys.shadowHeightCm} cm).`, score: 1, missingKeywords: [], tip: "" };
+        }
+        return { reply: `Good hypothesis! Try sliding Torch → Object down to 15 cm and then up to 55 cm — notice how moving closer makes the shadow bigger (currently ${phys.shadowHeightCm} cm).`, score: 0, missingKeywords: [], tip: "" };
+      }
+
+      if (mode === "conclude") {
+        const solid = state.trials.filter(t => t.material !== "transparent").sort((a, b) => a.torchToObjectCm - b.torchToObjectCm);
+        if (solid.length < 2) {
+          return { reply: "Log at least 2 opaque or translucent trials at different distances so we can write a clear conclusion!", score: null, missingKeywords: [], tip: "Keep Object → Screen constant for a fair test." };
+        }
+        const near = solid[0];
+        const far = solid[solid.length - 1];
+        const fair = new Set(solid.map(t => t.objectToScreenCm)).size === 1;
+        return {
+          reply: `When Torch → Object decreased from ${far.torchToObjectCm} cm to ${near.torchToObjectCm} cm, the shadow height increased from ${far.shadowHeightCm} cm to ${near.shadowHeightCm} cm.`,
+          score: null,
+          missingKeywords: [],
+          tip: fair
+            ? "Great fair test! You kept Object → Screen constant."
+            : "Tip: For a fair test, keep Object → Screen at the same distance (e.g., 30 cm) while changing Torch → Object."
+        };
+      }
+
+      if (mode === "grade_psle") {
+        const hasStraight = low.includes("straight line");
+        const hasBlock = low.includes("block");
+        const hasCloser = low.includes("closer") || low.includes("larger part") || low.includes("more light") || low.includes("wider");
+        let score = 0;
+        if (hasBlock) score += 1;
+        if (hasStraight && hasCloser) score += 1;
+        const missing = [];
+        if (!hasStraight) missing.push("light travels in a straight line");
+        if (!hasBlock) missing.push("opaque object blocks the light");
+        if (!hasCloser) missing.push("closer to torch blocks a larger part of light rays");
+        return {
+          reply: score === 2
+            ? "Awesome PSLE answer! You clearly explained straight-line light travel, blocking by an opaque object, and why moving closer creates a bigger shadow."
+            : "Good start! Add the missing PSLE key phrase(s) below to lock in all 2 marks.",
+          score,
+          missingKeywords: missing,
+          tip: "Model answer: Light travels in a straight line. When the opaque apple is moved closer to the torch, it blocks a larger part of the light rays, forming a bigger shadow on the screen."
+        };
+      }
+
+      if (low.includes("hint")) {
+        return { reply: "Watch the two yellow dashed lines from the torch. When the apple moves left, do those lines spread wider or narrower on the white screen?", score: null, missingKeywords: [], tip: "" };
+      }
+      if (low.includes("real-life") || low.includes("home")) {
+        return { reply: "Try making shadow puppets on a bedroom wall tonight using a torch and your hand! Hold your hand close to the torch to make a giant puppet — same physics!", score: null, missingKeywords: [], tip: "" };
+      }
+      if (state.material === "transparent") {
+        return { reply: "Clear glass is transparent, so almost all light rays pass straight through it and no dark shadow forms on the screen.", score: null, missingKeywords: [], tip: "" };
+      }
+      return { reply: `Light travels in straight lines and the ${phys.object.toLowerCase()} blocks ${phys.lightBlocked} of the light, giving a ${phys.shadowHeightCm} cm shadow right now.`, score: null, missingKeywords: [], tip: "" };
+    }
+
+    // ---------- Canvas Drawing ----------
+    const rayCanvas = document.getElementById("rayCanvas");
+    const ctx = rayCanvas.getContext("2d");
+    const distObjEl = document.getElementById("distObj");
+    const distScrEl = document.getElementById("distScr");
+
+    function drawScene() {
+      const rect = rayCanvas.getBoundingClientRect();
+      const width = Math.max(300, rect.width || 520);
+      const height = 225;
+      const dpr = window.devicePixelRatio || 1;
+      rayCanvas.width = Math.round(width * dpr);
+      rayCanvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const phys = computePhysics();
+      const m = materials[state.material];
+
+      ctx.fillStyle = "#161133";
+      ctx.fillRect(0, 0, width, height);
+
+      const floorY = height - 34;
+      ctx.fillStyle = "#2E2561";
+      ctx.fillRect(0, floorY, width, height - floorY);
+      ctx.strokeStyle = "#5B2BD9";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(width, floorY);
+      ctx.stroke();
+
+      const marginL = 52;
+      const marginR = 46;
+      const scaleX = (width - marginL - marginR) / 110;
+      const torchX = marginL;
+      const objX = torchX + state.distObj * scaleX;
+      const screenX = objX + state.distScr * scaleX;
+      const centerY = floorY - 82;
+      const objHalfH = 22;
+      const topObjY = centerY - objHalfH;
+      const botObjY = centerY + objHalfH;
+
+      const t = (screenX - torchX) / (objX - torchX);
+      const topScrY = Math.max(12, centerY + (topObjY - centerY) * t);
+      const botScrY = Math.min(floorY - 2, centerY + (botObjY - centerY) * t);
+
+      // Light cone
+      const grad = ctx.createLinearGradient(torchX, centerY, screenX, centerY);
+      grad.addColorStop(0, "rgba(255, 224, 102, 0.50)");
+      grad.addColorStop(1, "rgba(255, 224, 102, 0.16)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(torchX + 10, centerY - 6);
+      ctx.lineTo(screenX, Math.max(8, topScrY - 26));
+      ctx.lineTo(screenX, Math.min(floorY - 2, botScrY + 26));
+      ctx.lineTo(torchX + 10, centerY + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shadow wedge
+      if (m.alpha > 0.1) {
+        ctx.fillStyle = `rgba(10, 6, 26, ${m.alpha * 0.72})`;
+        ctx.beginPath();
+        ctx.moveTo(objX, topObjY);
+        ctx.lineTo(screenX, topScrY);
+        ctx.lineTo(screenX, botScrY);
+        ctx.lineTo(objX, botObjY);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Straight-line rays
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#FFC93C";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(torchX + 8, centerY);
+      ctx.lineTo(screenX, topScrY);
+      ctx.moveTo(torchX + 8, centerY);
+      ctx.lineTo(screenX, botScrY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Screen
+      ctx.fillStyle = "#F7F5FF";
+      ctx.fillRect(screenX, 12, 10, floorY - 12);
+      ctx.strokeStyle = "#1D1640";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(screenX, 12, 10, floorY - 12);
+
+      // Shadow bar on screen
+      if (m.alpha > 0.1) {
+        ctx.fillStyle = `rgba(29, 22, 64, ${m.alpha})`;
+        ctx.fillRect(screenX + 1, topScrY, 8, Math.max(6, botScrY - topScrY));
+      } else {
+        ctx.fillStyle = "rgba(255, 224, 102, 0.8)";
+        ctx.fillRect(screenX + 1, topScrY, 8, Math.max(6, botScrY - topScrY));
+      }
+
+      // Object stand + object
+      ctx.strokeStyle = "#9C92C7";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(objX, botObjY);
+      ctx.lineTo(objX, floorY);
+      ctx.stroke();
+
+      if (state.material === "opaque") {
+        ctx.fillStyle = "#E03E3E";
+        ctx.strokeStyle = "#1D1640";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(objX, centerY, objHalfH - 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#2E8B57";
+        ctx.beginPath();
+        ctx.ellipse(objX + 6, topObjY + 2, 7, 3.5, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.material === "translucent") {
+        ctx.fillStyle = "rgba(180, 225, 255, 0.55)";
+        ctx.strokeStyle = "#B8E4FF";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(objX - 13, topObjY, 26, objHalfH * 2);
+        ctx.strokeRect(objX - 13, topObjY, 26, objHalfH * 2);
+      } else {
+        ctx.fillStyle = "rgba(220, 245, 255, 0.18)";
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.fillRect(objX - 13, topObjY, 26, objHalfH * 2);
+        ctx.strokeRect(objX - 13, topObjY, 26, objHalfH * 2);
+      }
+
+      // Torch
+      ctx.fillStyle = "#FFC93C";
+      ctx.strokeStyle = "#1D1640";
+      ctx.lineWidth = 2;
+      ctx.fillRect(torchX - 28, centerY - 11, 30, 22);
+      ctx.strokeRect(torchX - 28, centerY - 11, 30, 22);
+      ctx.fillStyle = "#FFF1A8";
+      ctx.beginPath();
+      ctx.moveTo(torchX + 2, centerY - 11);
+      ctx.lineTo(torchX + 12, centerY - 15);
+      ctx.lineTo(torchX + 12, centerY + 15);
+      ctx.lineTo(torchX + 2, centerY + 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Labels
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillStyle = "#E4DAFF";
+      ctx.textAlign = "center";
+      ctx.fillText(`${state.distObj} cm`, (torchX + objX) / 2, floorY + 21);
+      ctx.fillText(`${state.distScr} cm`, (objX + screenX) / 2, floorY + 21);
+      ctx.fillStyle = "#FFC93C";
+      ctx.fillText("Torch", torchX - 8, floorY + 21);
+      ctx.fillText("Screen", screenX + 5, floorY + 21);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(
+        state.material === "transparent" ? "No shadow" : `${phys.shadowHeightCm} cm`,
+        screenX - 6,
+        Math.max(24, (topScrY + botScrY) / 2 + 4)
+      );
+
+      // Update text readouts
+      document.getElementById("distObjVal").textContent = `${state.distObj} cm`;
+      document.getElementById("distScrVal").textContent = `${state.distScr} cm`;
+      document.getElementById("shadowType").textContent = m.shadowText;
+      document.getElementById("predObjName").textContent = m.label.toLowerCase();
+      document.getElementById("liveReadout").textContent = state.material === "transparent"
+        ? "Shadow: none"
+        : `Shadow: ${phys.shadowHeightCm.toFixed(1)} cm (${phys.magnification}×)`;
+    }
+
+    // ---------- UI Helpers ----------
+    const chatBox = document.getElementById("chatBox");
+
+    function addMsg(sender, text, metaText = "") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      const who = sender === "ai" ? "Prof. Hoot" : "Bryan";
+      div.innerHTML = `<div class="who">${who}</div><div>${escapeHTML(text)}</div>${metaText ? `<div class="meta">${escapeHTML(metaText)}</div>` : ""}`;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function awardPoints(n) {
+      state.points += n;
+      saveState();
+      document.getElementById("xpBadge").textContent = `⭐ ${state.points} Lab Points`;
+    }
+
+    function checkMission() {
+      const cur = missions[state.missionIndex];
+      if (!state.missionDone && cur.check()) {
+        state.missionDone = true;
+        awardPoints(20);
+        const st = document.getElementById("missionStatus");
+        st.textContent = "✅ Complete! (+20 pts)";
+        st.className = "badge green";
+        addMsg("ai", "WOO-HOO! You completed your mission! Try logging more distances or test your skills in the PSLE Explain tab.");
+      }
+    }
+
+    function renderTrials() {
+      document.getElementById("trialCount").textContent = state.trials.length;
+      const body = document.getElementById("trialTableBody");
+      if (!state.trials.length) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--mute); padding:18px;">No trials logged yet! Click <strong>+ Log Trial</strong> on the Experiment tab.</td></tr>`;
+        return;
+      }
+      body.innerHTML = state.trials.map((t, i) => `
+        <tr>
+          <td><strong>${i + 1}</strong></td>
+          <td>${escapeHTML((materials[t.material]?.emoji || "") + " " + t.object)}</td>
+          <td style="text-transform:capitalize;">${escapeHTML(t.material)}</td>
+          <td style="font-family:monospace;">${t.torchToObjectCm} cm</td>
+          <td style="font-family:monospace;">${t.objectToScreenCm} cm</td>
+          <td style="font-family:monospace; font-weight:800;">${t.material === "transparent" ? "None" : t.shadowHeightCm + " cm"}</td>
+          <td>${escapeHTML(t.shadowAppearance)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMistakes() {
+      document.getElementById("mistakeCount").textContent = state.mistakes.length;
+      const box = document.getElementById("mistakesList");
+      if (!state.mistakes.length) {
+        box.innerHTML = `<div class="out" style="text-align:center; color:var(--mute);">Nothing saved yet! Try the <strong>PSLE Explain</strong> tab and save any tricky answer here.</div>`;
+        return;
+      }
+      box.innerHTML = state.mistakes.map((m, i) => `
+        <div class="mistake-card">
+          <div class="flex-between">
+            <strong style="color:var(--energy);">${escapeHTML(m.topic)}</strong>
+            <span style="color:#CF3F3F; font-weight:800;">Needs redo</span>
+          </div>
+          <div style="font-weight:800; margin-top:4px;">Q${i + 1}: ${escapeHTML(m.q)}</div>
+          <div class="small-mute" style="margin-top:2px;">Your draft: "${escapeHTML(m.yourAns)}"</div>
+          <div class="tip"><strong>Tip:</strong> ${escapeHTML(m.tip)}</div>
+        </div>
+      `).join("");
+    }
+
+    // ---------- Events ----------
+    distObjEl.addEventListener("input", () => {
+      state.distObj = Number(distObjEl.value);
+      drawScene();
+      checkMission();
+    });
+    distScrEl.addEventListener("input", () => {
+      state.distScr = Number(distScrEl.value);
+      drawScene();
+      checkMission();
+    });
+
+    document.querySelectorAll("[data-mat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.material = btn.dataset.mat;
+        document.querySelectorAll("[data-mat]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        drawScene();
+        checkMission();
+      });
+    });
+
+    document.querySelectorAll("[data-pred]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.prediction = btn.dataset.pred;
+        document.querySelectorAll("[data-pred]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        const badge = document.getElementById("predictBadge");
+        badge.textContent = "Locked in! Now test it";
+        badge.style.color = "var(--purple)";
+      });
+    });
+
+    document.getElementById("checkPredBtn").addEventListener("click", async () => {
+      if (!state.prediction) {
+        addMsg("ai", "Pick a prediction in Step 1 first — real scientists always guess before checking!");
+        return;
+      }
+      const btn = document.getElementById("checkPredBtn");
+      btn.disabled = true;
+      const labels = { bigger: "Gets bigger", smaller: "Gets smaller", same: "Stays the same", none: "No shadow" };
+      addMsg("kid", `Check my prediction: "${labels[state.prediction]}"`);
+      const thinking = addMsg("ai", "Checking your prediction against the ray diagram…");
+
+      const res = await askCoach({
+        mode: "compare_prediction",
+        studentMessage: `My prediction is: ${labels[state.prediction]}. Compare it with the current live simulation.`
+      });
+      thinking.remove();
+      const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
+      addMsg("ai", res.reply, meta);
+      if (res.score === 1) awardPoints(10);
+      btn.disabled = false;
+      checkMission();
+    });
+
+    document.getElementById("logTrialBtn").addEventListener("click", () => {
+      const phys = computePhysics();
+      state.trials.push(phys);
+      awardPoints(5);
+      renderTrials();
+      addMsg("ai", `Logged Trial #${state.trials.length}: ${phys.object} at ${phys.torchToObjectCm} cm → shadow ${phys.material === "transparent" ? "none" : phys.shadowHeightCm + " cm"}. (+5 pts)`);
+      checkMission();
+    });
+
+    document.querySelectorAll("[data-quick]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const q = btn.dataset.quick;
+        addMsg("kid", btn.textContent.trim());
+        const thinking = addMsg("ai", "Thinking…");
+        const res = await askCoach({ mode: "chat", studentMessage: q });
+        thinking.remove();
+        const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
+        addMsg("ai", res.reply, meta);
+      });
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      const sendBtn = document.getElementById("chatSendBtn");
+      sendBtn.disabled = true;
+      addMsg("kid", q);
+      const thinking = addMsg("ai", "Thinking…");
+      const res = await askCoach({ mode: "chat", studentMessage: q });
+      thinking.remove();
+      const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
+      addMsg("ai", res.reply, meta);
+      sendBtn.disabled = false;
+    });
+
+    document.getElementById("aiConcludeBtn").addEventListener("click", async () => {
+      const box = document.getElementById("aiConclusionBox");
+      const btn = document.getElementById("aiConcludeBtn");
+      box.classList.remove("hidden");
+      if (state.trials.length < 2) {
+        box.innerHTML = `<strong>Prof. Hoot:</strong> Log at least 2 trials first so I can spot a pattern from your real data!`;
+        return;
+      }
+      btn.disabled = true;
+      box.textContent = "Writing conclusion from your trials…";
+      const res = await askCoach({
+        mode: "conclude",
+        studentMessage: "Write a short PSLE conclusion from my logged trials and tell me if it was a fair test."
+      });
+      box.innerHTML = `
+        <strong>✨ Draft Conclusion</strong>
+        <p style="margin:6px 0;">${escapeHTML(res.reply)}</p>
+        ${res.tip ? `<div class="small-mute"><strong>Fair-test note:</strong> ${escapeHTML(res.tip)}</div>` : ""}
+      `;
+      btn.disabled = false;
+    });
+
+    document.getElementById("clearTrialsBtn").addEventListener("click", () => {
+      state.trials = [];
+      saveState();
+      renderTrials();
+      document.getElementById("aiConclusionBox").classList.add("hidden");
+    });
+
+    document.querySelectorAll("[data-sample]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("psleInput").value = btn.dataset.sample === "weak"
+          ? "Because the apple blocks the light from the torch."
+          : "Light travels in a straight line. When the opaque apple is moved closer to the torch, it blocks a larger part of the light rays, forming a bigger shadow on the screen.";
+      });
+    });
+
+    document.getElementById("gradePsleBtn").addEventListener("click", async () => {
+      const ans = document.getElementById("psleInput").value.trim();
+      const box = document.getElementById("psleFeedback");
+      const saveBtn = document.getElementById("saveMistakeBtn");
+      box.classList.remove("hidden");
+      if (!ans) {
+        box.className = "fb bad";
+        box.textContent = "Write your explanation (or click a sample answer above) first!";
+        saveBtn.classList.add("hidden");
+        return;
+      }
+      const btn = document.getElementById("gradePsleBtn");
+      btn.disabled = true;
+      box.className = "fb mid";
+      box.textContent = "Marking your answer like a PSLE Examiner…";
+
+      state.lastPsleDraft = ans;
+      const res = await askCoach({ mode: "grade_psle", studentMessage: ans });
+      const score = typeof res.score === "number" ? res.score : 0;
+      const missing = Array.isArray(res.missingKeywords) ? res.missingKeywords : [];
+      state.lastPsleTip = res.tip || "Mention: 'light travels in a straight line', 'opaque object blocks light', and 'closer to light source'.";
+
+      if (score >= 2) {
+        awardPoints(15);
+        box.className = "fb good";
+        box.innerHTML = `<strong>✅ Score: 2 / 2 marks! (+15 pts)</strong><p style="margin:6px 0 0;">${escapeHTML(res.reply)}</p>`;
+        saveBtn.classList.add("hidden");
+      } else {
+        box.className = "fb mid";
+        box.innerHTML = `
+          <strong>💡 Score: ${score} / 2 marks — Almost there!</strong>
+          <p style="margin:6px 0;">${escapeHTML(res.reply)}</p>
+          ${missing.length ? `<div style="margin:6px 0;"><strong>Missing keyword(s):</strong> ${missing.map(k => `<span class="kw">${escapeHTML(k)}</span>`).join("")}</div>` : ""}
+          ${res.tip ? `<div class="small-mute" style="margin-top:6px;">${escapeHTML(res.tip)}</div>` : ""}
+        `;
+        saveBtn.classList.remove("hidden");
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById("saveMistakeBtn").addEventListener("click", () => {
+      state.mistakes.push({
+        topic: "P4 · Light and Shadows",
+        q: "Explain why the shadow on the screen became bigger when the apple moved closer to the torch.",
+        yourAns: state.lastPsleDraft,
+        tip: state.lastPsleTip
+      });
+      saveState();
+      renderMistakes();
+      document.getElementById("saveMistakeBtn").classList.add("hidden");
+      document.getElementById("psleFeedback").innerHTML += `<div style="margin-top:8px; font-weight:800; color:#1f7a3f;">📒 Saved to Lab Mistakes!</div>`;
+    });
+
+    document.getElementById("clearMistakesBtn").addEventListener("click", () => {
+      state.mistakes = [];
+      saveState();
+      renderMistakes();
+    });
+
+    document.getElementById("newMissionBtn").addEventListener("click", () => {
+      state.missionIndex = (state.missionIndex + 1) % missions.length;
+      state.missionDone = false;
+      document.getElementById("missionText").textContent = missions[state.missionIndex].text;
+      const st = document.getElementById("missionStatus");
+      st.textContent = "In progress";
+      st.className = "badge";
+      checkMission();
+    });
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        ["lab", "table", "psle", "mistakes"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+        });
+        if (target === "lab") drawScene();
+      });
+    });
+
+    window.addEventListener("resize", drawScene);
+
+    // Boot
+    document.getElementById("xpBadge").textContent = `⭐ ${state.points} Lab Points`;
+    renderTrials();
+    renderMistakes();
+    addMsg("ai", "Hi Bryan! I'm Prof. Hoot. Pick your prediction in Step 1, then drag the sliders to test it! I can see your exact torch distance and shadow height.");
+    drawScene();
+  </script>
+</body>
+</html>
