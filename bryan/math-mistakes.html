@@ -56,6 +56,15 @@ h1{color:var(--ink)}
   function button(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
   function labelled(cls, label, text) { var d = el('div', 'box ' + cls); var b = el('b', null, label); d.appendChild(b); d.appendChild(document.createTextNode(' ' + text)); return d; }
   var PICS = {
+    paintedBlock:
+      '<svg viewBox="0 0 330 195" role="img" aria-label="Rectangular block 15 cm wide, 8 cm deep and 20 cm tall">' +
+      '<g fill="#fff" stroke="#1D1640" stroke-width="2" stroke-linejoin="round">' +
+      '<rect x="105" y="42" width="90" height="120"/>' +
+      '<polygon points="105,42 139,18 229,18 195,42"/>' +
+      '<polygon points="195,42 229,18 229,138 195,162"/>' +
+      '</g>' +
+      '<g fill="#5B2BD9" font-size="14" font-weight="700"><text x="130" y="182">15 cm</text><text x="218" y="164">8 cm</text><text x="237" y="83">20 cm</text></g>' +
+      '</svg>',
     twoSquares:
       '<svg viewBox="0 0 330 195" role="img" aria-label="Two identical squares ABCD and CEFG joined at C, trapezium DEKJ with DE parallel to JK, triangle DEJ; angle CDE is 54 degrees, angle EJK is 33 degrees, H is where DC meets JE">' +
       '<g fill="none" stroke="#1D1640" stroke-width="2" stroke-linejoin="round">' +
