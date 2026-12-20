@@ -16,6 +16,27 @@
 */
 window.MATH_MISTAKES = [
   {
+    id: '2026-12-painted-cubes',
+    date: '2026-12-20',
+    source: 'Practice paper · Q13(b)',
+    topic: 'Volume · painted block cut into cubes',
+    q: 'Gerry had a rectangular block of wood 15 cm by 8 cm by 20 cm. He painted all the faces of the block.\n\nGerry cut the block into 1-cm cubes. How many of these cubes have 2 of the faces painted?',
+    pic: 'paintedBlock',
+    answer: 148,
+    unit: 'cubes',
+    hint: 'Where on the block does a cube with exactly 2 painted faces sit? How many painted faces does a cube at a corner have?',
+    steps: [
+      'A cube with exactly 2 painted faces sits along an edge, but NOT at a corner. Corner cubes have 3 painted faces.',
+      'Each edge has a corner cube at both ends, so take away 2 from each length.',
+      '20 − 2 = 18,  15 − 2 = 13,  8 − 2 = 6',
+      'The block has 12 edges: 4 of each length.',
+      '(18 + 13 + 6) × 4 = 37 × 4 = 148'
+    ],
+    trap: '(20 + 15 + 8) × 4 = 172 counts every corner cube 3 times, because 3 edges meet at each corner. Taking away only 16 gives 156, which still has the 8 corner cubes in it once each. Corner cubes have 3 painted faces, so they must go completely: 172 − 8 × 3 = 148.',
+    check: 'Count every type of cube. 3 faces: 8. 2 faces: 148. 1 face: 2 × (18 × 13 + 18 × 6 + 13 × 6) = 840. 0 faces: 18 × 13 × 6 = 1404. Total 8 + 148 + 840 + 1404 = 2400 = 15 × 8 × 20 ✓',
+    habit: 'Painted cubes: corner = 3 faces, edge = 2 faces, middle of a face = 1 face, inside = 0 faces. Decide where the cubes sit first, then take 2 off each length before you multiply.'
+  },
+  {
     id: '2026-11-work-rate-together',
     date: '2026-11-22',
     source: 'Think Academy · Challenge',
