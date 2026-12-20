@@ -4,6 +4,13 @@
 window.ORAL_LOG = [
   { date: '2026-11-14', topic: 'Baseline: morning routine, school canteen picture', conv: null, reading: 'Not done',
     cs: 3, org: 3, flu: 2, ind: 3, retry: 'Yes', focus: 'Pause silently before each sentence; "many" vs "much"' },
+  { date: '2026-11-15', topic: 'Hawker centre trays picture; MRT litter story; fines opinion', conv: 15, reading: 'Not done',
+    cs: 3, org: 3, flu: 2, ind: 2, retry: 'Yes',
+    focus: 'Open a story in three steps: when, where, what I saw',
+    evidence_summary: 'Complete sentences: “I felt extremely angry by his behaviour.” Organisation: gave two numbered reasons, “one” and “two”, and used “in contrast” and “however”. Fluency: “he, he, he didn’t, he didn’t”. Independence: needed step-by-step prompts to start the MRT story.',
+    strength: 'Linked ideas and gave reasons; vivid verb in “sprinted away as fast as he could”.',
+    priority: 'Start a personal story without restarting.',
+    retry_detail: 'The tray sentence came out much smoother the second time: “In contrast, I see a young girl nearby returning her tray responsibly.” Connection drops interrupted the session several times.' },
   { date: '2026-11-21', topic: 'Stage 1: Saturday morning jog and exercise with mother', conv: null, reading: 'Not done',
     cs: 3, org: 3, flu: 2, ind: 3, retry: 'Not completed', focus: 'Reduce long pauses; use complete sentences and a clear sequence',
     evidence_summary: '“After breakfast, I rested for a bit before brushing my teeth and going outdoors...” and “I shouldn’t pause that much during my sentences.”',
@@ -38,4 +45,12 @@ window.ORAL_LOG = [
     retry_detail: 'After the tip to end with a short reflection, Bryan said: “Even though he was annoyed, I was glad he understood the work in the end. I hope he did at least.” The ending was more complete, but he did not repeat the whole answer in one go.',
     transcript: 'Q1 (helping someone): “Once I helped my little brother complete his homework.” “I think it was math homework. I explained the questions to him and taught him the correct answer… I helped him many times like this before, as he struggles to finish his homework sometimes.” Feelings: “After I helped my brother, I didn’t feel any strong emotions, since that was what I normally do. And I think he felt slightly annoyed, maybe because he didn’t really feel happy or ready to listen to my explanation.” Q2 (change school): “I think the school should use less AI posters and AI art, as the school is currently using what I think is an excessive amount.” “The school saves time and resources by using AI art. But too much of it, in my opinion, can look disorganised and bad.” “Using AI prevents that feeling [of hard work] in me.” Solution: “The school could spend more time on hand-making posters. And if they don’t have enough personnel, they could try to hire real artists, or teachers and students that want to volunteer.” (Quotes lightly cleaned of repeated words, except the fluency evidence.)'
   }
+  ,
+  { date: '2026-12-20', topic: 'Weekend plans; public library picture (noisy phone user, girl helping a child); helping my brother story; phones in libraries opinion', conv: 15, reading: 'Not done',
+    cs: 3, org: 3, flu: 2, ind: 2, retry: 'Yes',
+    focus: 'Give the full opinion answer (answer → reason → example) without being prompted; pause instead of restarting.',
+    evidence_summary: 'Complete sentences: “In contrast, I saw a little girl helping a younger child to reach a book from a higher shelf.” Organisation: opened with the setting and a reason (“it’s the weekend as there are many people”), then described each person, and added a condition, “as long as they keep their volume low”. Fluency: “I, I, I see a, a boy”. Independence: needed prompts to extend the brother story and to give a reason and example.',
+    strength: 'Thoughtful inferences, e.g. the boy “seemed to not care about the elderly lady”; a practical example for phones (contacting a parent urgently or asking permission to borrow a book).',
+    priority: 'Fluency: fewer restarts and repeated words; full answers without prompting.',
+    retry_detail: 'After a retry the girl sentence came out smooth in one go. Grammar tip given: “I want to”, not “I will want to”.' }
 ];
