@@ -189,6 +189,10 @@ table.res th{background:#F4F1FF}
     app.appendChild(el('p', 'hello', T.filter(function (t) { return t.kind !== 'lesson'; }).length + ' topics from P3 to P6, each with a virtual experiment, summary, key words, quiz, exam tips and fun facts, plus SPSO (Science Olympiad) lessons.'));
     var game = el('a', 'game', '⚡ Circuit Lab game: build, fix and predict circuits, then explain them like an examiner →'); game.href = 'circuit-lab.html'; app.appendChild(game);
     var aiLab = el('a', 'game', '🦉 Light & Shadows Lab: predict, test with live rays, and get marked like a PSLE examiner →'); aiLab.href = 'light-lab-ai.html'; app.appendChild(aiLab);
+    [['heat-lab.html', '☕ Keeping Drinks Hot Lab: which cup keeps water hottest? Test conductors and insulators of heat →'],
+     ['magnet-lab.html', '🧲 Electromagnet Lab: wind coils, add batteries and see how many paper clips you can lift →'],
+     ['friction-lab.html', '🚗 Friction Ramp Lab: race a toy car over glass, wood, carpet and sandpaper →']
+    ].forEach(function (l) { var a = el('a', 'game', l[1]); a.href = l[0]; app.appendChild(a); });
     var mis = el('a', 'game', '📒 My Science Mistakes: redo the questions I got wrong in school papers →'); mis.href = 'science-mistakes.html'; app.appendChild(mis);
     var f = el('div', 'filters'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Show level');
     ['all', 'P3', 'P4', 'P5', 'P6', 'SPSO'].forEach(function (lv) {

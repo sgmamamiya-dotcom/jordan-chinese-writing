@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electromagnet Lab — Bryan's Science Lab</title>
+  <link rel="stylesheet" href="../hub.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="lab-kit.css" />
+</head>
+<body>
+  <script src="lab-kit.js"></script>
+  <script>
+    // Strength of an electromagnet ∝ number of coils × number of batteries (current).
+    // An iron core is magnetic and makes it much stronger; a wooden core is not magnetic.
+    const cores = {
+      iron: { label: "Iron nail", emoji: "🔩", magnetic: true, per: 10 },
+      wood: { label: "Wooden rod", emoji: "🪵", magnetic: false, per: 60 }
+    };
+    const clipsFor = (core, coils, batteries, sw) =>
+      sw === "off" || coils === 0 ? 0 : Math.floor((coils * batteries) / cores[core].per);
+
+    LabKit.start({
+      id: "magnet",
+      emoji: "🧲",
+      title: "Electromagnet — Virtual Lab",
+      subtitle: "P4 · Interactions (Magnets) — Predict → Test on the bench → Explain like a PSLE Examiner",
+      topicLabel: "P4 · Magnets — Electromagnets",
+      initial: { core: "iron", batteries: "2", sw: "on", coils: 20 },
+      controls: [
+        { type: "chips", key: "core", label: "Core:", options: Object.entries(cores).map(([id, c]) => ({ id, label: `${c.emoji} ${c.label}` })) },
+        { type: "chips", key: "batteries", label: "Batteries:", options: [{ id: "1", label: "🔋 1" }, { id: "2", label: "🔋🔋 2" }, { id: "3", label: "🔋🔋🔋 3" }] },
+        { type: "chips", key: "sw", label: "Switch:", options: [{ id: "on", label: "⚡ Closed (on)" }, { id: "off", label: "Open (off)" }] },
+        { type: "slider", key: "coils", label: "Coils of wire", min: 0, max: 60, step: 5, unit: "coils" }
+      ],
+      predict: {
+        question: "If you wind <u>more</u> coils of wire around the iron nail (same batteries), how many paper clips will it pick up?",
+        options: [
+          { id: "more", label: "More clips" },
+          { id: "fewer", label: "Fewer clips" },
+          { id: "same", label: "Same number" },
+          { id: "none", label: "No clips at all" }
+        ]
+      },
+      canvasTitle: "Step 2 · Live Electromagnet (Real Physics)",
+      canvasHeight: 250,
+
+      compute(s) {
+        const c = cores[s.core];
+        const b = Number(s.batteries);
+        return { core: s.core, coreLabel: c.label, batteries: b, sw: s.sw, coils: s.coils, clips: clipsFor(s.core, s.coils, b, s.sw) };
+      },
+
+      draw(ctx, w, h, s, r) {
+        ctx.fillStyle = "#161133";
+        ctx.fillRect(0, 0, w, h);
+        const floorY = h - 26;
+        ctx.fillStyle = "#2E2561";
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        const on = r.sw === "on" && r.coils > 0;
+        const bx = 40, by = floorY - 40, bw = w < 520 ? 30 : 40;
+        const packR = bx + r.batteries * (bw + 6), swX = packR + 22;
+        const nx = Math.min(w - 70, Math.max(w * 0.6, swX + 80)), nTop = 20, nBot = 116; // nail, vertical
+        const coreCol = s.core === "iron" ? "#AEB4C2" : "#B9824A";
+
+        // magnetic glow
+        if (on && r.clips > 0) {
+          const g = ctx.createRadialGradient(nx, nBot, 4, nx, nBot, 30 + r.clips * 3);
+          g.addColorStop(0, "rgba(91, 43, 217, 0.55)");
+          g.addColorStop(1, "rgba(91, 43, 217, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(nx - 100, nBot - 100, 200, 200);
+        }
+
+        // battery pack (bottom left)
+        for (let i = 0; i < r.batteries; i++) {
+          const x = bx + i * (bw + 6);
+          ctx.fillStyle = "#FFC93C";
+          ctx.strokeStyle = "#1D1640";
+          ctx.lineWidth = 2;
+          ctx.fillRect(x, by, bw, 22);
+          ctx.strokeRect(x, by, bw, 22);
+          ctx.fillStyle = "#1D1640";
+          ctx.fillRect(x + bw, by + 7, 4, 8);
+          ctx.font = "bold 11px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("1.5V", x + bw / 2, by + 15);
+        }
+
+        // wires: pack left end → up to coil top; pack right end → switch → coil bottom
+        ctx.strokeStyle = on ? "#FF9F43" : "#8A80B8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 11); ctx.lineTo(bx - 16, by + 11); ctx.lineTo(bx - 16, nTop + 14); ctx.lineTo(nx - 18, nTop + 14);
+        ctx.stroke();
+        // switch
+        ctx.beginPath();
+        ctx.moveTo(packR, by + 11); ctx.lineTo(swX, by + 11);
+        ctx.moveTo(swX + 28, by + 11); ctx.lineTo(nx - 30, by + 11); ctx.lineTo(nx - 30, nBot - 12); ctx.lineTo(nx - 18, nBot - 12);
+        ctx.stroke();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(swX, by + 11);
+        if (r.sw === "on") ctx.lineTo(swX + 28, by + 11); else ctx.lineTo(swX + 24, by - 6);
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        [swX, swX + 28].forEach(x => { ctx.beginPath(); ctx.arc(x, by + 11, 3.5, 0, Math.PI * 2); ctx.fill(); });
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#E4DAFF";
+        ctx.fillText(r.sw === "on" ? "Switch closed" : "Switch open", swX + 14, by + 34);
+
+        // nail / rod
+        ctx.fillStyle = coreCol;
+        ctx.strokeStyle = "#1D1640";
+        ctx.lineWidth = 2;
+        ctx.fillRect(nx - 7, nTop, 14, nBot - nTop);
+        ctx.strokeRect(nx - 7, nTop, 14, nBot - nTop);
+        if (s.core === "iron") {
+          ctx.fillRect(nx - 14, nTop - 6, 28, 7); ctx.strokeRect(nx - 14, nTop - 6, 28, 7);
+          ctx.beginPath(); ctx.moveTo(nx - 7, nBot); ctx.lineTo(nx, nBot + 10); ctx.lineTo(nx + 7, nBot); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // coils drawn as loops (1 drawn loop ≈ 5 coils)
+        const loops = Math.round(r.coils / 5);
+        if (loops) {
+          const span = nBot - nTop - 28, gap = span / Math.max(1, loops);
+          ctx.strokeStyle = on ? "#FF9F43" : "#C77D3A";
+          ctx.lineWidth = 2.2;
+          for (let i = 0; i < loops; i++) {
+            const y = nTop + 14 + i * gap + gap / 2;
+            ctx.beginPath(); ctx.ellipse(nx, y, 15, Math.min(4, gap / 2), 0, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+
+        // paper clips hanging from the tip in up to 3 chains
+        const tipY = nBot + (s.core === "iron" ? 10 : 2);
+        const perChain = 7, clipH = 15;
+        for (let i = 0; i < r.clips; i++) {
+          const chain = Math.floor(i / perChain), k = i % perChain;
+          const x = nx + chain * 16;
+          const y = tipY + 2 + k * (clipH - 2) + (chain ? 4 : 0);
+          ctx.strokeStyle = "#DDE3F0";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(x - 4, y, 8, clipH, 4) : ctx.rect(x - 4, y, 8, clipH);
+          ctx.stroke();
+        }
+        // pile of clips on the floor
+        ctx.strokeStyle = "rgba(221, 227, 240, 0.55)";
+        for (let i = 0; i < 14; i++) {
+          const x = nx - 50 + (i * 37) % 100, y = floorY - 6 - (i % 3) * 3;
+          ctx.beginPath(); ctx.ellipse(x, y, 6, 2.5, (i % 4) * 0.6, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // labels inside the circuit loop (free space)
+        ctx.textAlign = "left";
+        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.fillStyle = "#FFC93C";
+        ctx.fillText(`${r.coils} coils · ${cores[s.core].label}`, bx, nTop + 46);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 15px system-ui, sans-serif";
+        ctx.fillText(`${r.clips} clip${r.clips === 1 ? "" : "s"} picked up`, bx, nTop + 72);
+      },
+
+      readout: r => r.sw === "off" ? "Switch open: no current, no magnet" : `${r.clips} paper clips · ${r.coils} coils · ${r.batteries} batter${r.batteries > 1 ? "ies" : "y"}`,
+      foot: { label: "Electromagnet", value: r => r.sw === "off" || r.coils === 0 ? "Not working" : r.clips >= 12 ? "Very strong" : r.clips >= 6 ? "Strong" : r.clips >= 1 ? "Weak" : "Too weak to lift a clip" },
+      table: [
+        { h: "Core", v: t => `${cores[t.core].emoji} ${t.coreLabel}` },
+        { h: "Coils", v: t => String(t.coils) },
+        { h: "Batteries", v: t => String(t.batteries) },
+        { h: "Switch", v: t => t.sw === "on" ? "Closed" : "Open" },
+        { h: "Clips Picked Up", v: t => String(t.clips) }
+      ],
+      logMsg: (r, n) => `Logged Trial #${n}: ${r.coreLabel}, ${r.coils} coils, ${r.batteries} batter${r.batteries > 1 ? "ies" : "y"}, switch ${r.sw === "on" ? "closed" : "open"} → ${r.clips} clips.`,
+
+      missions: [
+        {
+          text: "🎯 Mission 1: Build an electromagnet that picks up at least 10 paper clips, then log 2 trials!",
+          check: (s, r, tr) => r.clips >= 10 && tr.length >= 2
+        },
+        {
+          text: "🎯 Mission 2: Fair test! Keep 2 batteries and the iron nail, and log 3 different numbers of coils.",
+          check: (s, r, tr) => new Set(tr.filter(t => t.core === "iron" && t.batteries === 2 && t.sw === "on").map(t => t.coils)).size >= 3
+        },
+        {
+          text: "🎯 Mission 3: Swap the iron nail for a wooden rod. Log both with the same coils and batteries — what changes?",
+          check: (s, r, tr) => [...LabKit.groupBy(tr.filter(t => t.sw === "on"), t => `${t.coils}|${t.batteries}`).values()].some(g => new Set(g.map(t => t.core)).size === 2)
+        }
+      ],
+
+      coach: {
+        compare(pred, s, r) {
+          if (r.sw === "off") return { score: pred === "more" ? 1 : 0, reply: `${pred === "more" ? "Your prediction is right — but first close the switch!" : "Close the switch first!"} With the switch open, no electric current flows, so the nail is not a magnet at all.` };
+          const b = r.batteries;
+          const a = clipsFor("iron", 20, b, "on"), c = clipsFor("iron", 50, b, "on");
+          if (pred === "more") return { score: 1, reply: `Nailed it! More coils of wire make the electromagnet stronger. With ${b} batter${b > 1 ? "ies" : "y"}, 20 coils picks up ${a} clips but 50 coils picks up ${c} clips. Try it!` };
+          if (pred === "none") return { score: 0, reply: "As long as the switch is closed, electric current flows through the coils and the iron nail becomes a magnet. Slide the coils up and watch the clips!" };
+          return { score: 0, reply: `Let's test it! Keep ${b} batter${b > 1 ? "ies" : "y"} and slide the coils from 20 to 50. Count the paper clips each time (${a} → ${c}).` };
+        },
+        conclude(trials) {
+          const on = trials.filter(t => t.sw === "on" && t.core === "iron");
+          const byBatt = [...LabKit.groupBy(on, t => t.batteries).values()].filter(g => new Set(g.map(t => t.coils)).size >= 2);
+          const byCoils = [...LabKit.groupBy(on, t => t.coils).values()].filter(g => new Set(g.map(t => t.batteries)).size >= 2);
+          const mixed = new Set(on.map(t => t.batteries)).size > 1 && new Set(on.map(t => t.coils)).size > 1;
+          const tip = mixed
+            ? "Change only ONE variable at a time: either the number of coils OR the number of batteries, not both."
+            : "Great fair test! You changed only one variable and kept the rest the same.";
+          if (byBatt.length) {
+            const g = byBatt[0].slice().sort((a, b) => a.coils - b.coils), lo = g[0], hi = g[g.length - 1];
+            return { reply: `With ${lo.batteries} batter${lo.batteries > 1 ? "ies" : "y"}, when the number of coils increased from ${lo.coils} to ${hi.coils}, the number of paper clips picked up increased from ${lo.clips} to ${hi.clips}. The more coils of wire, the stronger the electromagnet.`, tip };
+          }
+          if (byCoils.length) {
+            const g = byCoils[0].slice().sort((a, b) => a.batteries - b.batteries), lo = g[0], hi = g[g.length - 1];
+            return { reply: `With ${lo.coils} coils, when the number of batteries increased from ${lo.batteries} to ${hi.batteries}, the paper clips picked up increased from ${lo.clips} to ${hi.clips}. More batteries give a larger electric current, so the electromagnet is stronger.`, tip };
+          }
+          const wood = trials.find(t => t.core === "wood" && t.sw === "on");
+          if (wood) return { reply: `With a wooden rod, the electromagnet picked up only ${wood.clips} clip(s). Wood is not a magnetic material, so it does not become a magnet. An iron core makes the electromagnet much stronger.`, tip };
+          return { reply: "Log at least 2 trials with the iron nail and switch closed, changing only the coils (or only the batteries), so I can spot the pattern.", tip: "Keep everything else the same for a fair test." };
+        },
+        chat(low, s, r) {
+          if (low.includes("hint")) return "Count the loops of wire on the nail and the clips hanging below. Add 10 more coils — does the chain of clips get longer or shorter?";
+          if (low.includes("real-life") || low.includes("home")) return "Scrapyard cranes use giant electromagnets to lift old cars, then switch off the current to drop them! Electric doorbells and speakers use electromagnets too.";
+          if (low.includes("switch") || low.includes("off") || low.includes("temporary")) return "An electromagnet is a temporary magnet: it only works when electric current flows through the coils. Open the switch and the clips drop!";
+          if (low.includes("wood") || low.includes("core") || low.includes("iron")) return "Iron is a magnetic material, so the iron nail becomes a strong magnet when current flows around it. Wood is non-magnetic, so a wooden core makes a very weak electromagnet.";
+          if (low.includes("batter")) return "More batteries push a larger electric current through the coils, so the electromagnet becomes stronger and picks up more clips.";
+          if (r.sw === "off") return "The switch is open, so the circuit is broken and no electric current flows. No current means no magnetism — close the switch!";
+          if (s.core === "wood") return `Electric current flows through the ${r.coils} coils, but wood is not a magnetic material, so the wooden rod hardly becomes a magnet. It picks up only ${r.clips} clip${r.clips === 1 ? "" : "s"}. Swap back to the iron nail!`;
+          if (r.coils === 0) return "There are no coils of wire around the nail, so the current can't magnetise it. Slide the coils up!";
+          return `Electric current flows through the ${r.coils} coils of wire around the ${r.coreLabel.toLowerCase()}, making it a magnet. With ${r.batteries} batter${r.batteries > 1 ? "ies" : "y"}, it picks up ${r.clips} paper clip${r.clips === 1 ? "" : "s"}. More coils or more batteries = stronger electromagnet.`;
+        }
+      },
+      quick: [
+        { label: "Why did that happen?", msg: "Why did that happen?" },
+        { label: "Give me a hint", msg: "Give me a hint without telling the full answer." },
+        { label: "Real-life tip", msg: "Give me one safe real-life example or home activity I can try." }
+      ],
+      psle: {
+        question: "Bryan increased the number of coils of wire around the iron nail from 20 to 40, using the same batteries. Explain why the electromagnet picked up more paper clips.",
+        points: [
+          { label: "more coils of wire around the iron nail", any: ["more coils", "more turns", "more loops", "number of coils", "coils increased", "increased the coils", "increase the coils", "increasing the coils", "more wire"] },
+          { label: "the electromagnet became stronger (greater magnetic force)", any: ["stronger", "strength", "greater magnetic", "more magnetic", "magnetic force increase", "increase in magnetic"] }
+        ],
+        weak: "Because the nail is magnetic and attracts the paper clips.",
+        strong: "When the number of coils of wire around the iron nail increased, the electromagnet became stronger, so it could attract more paper clips.",
+        model: "Increasing the number of coils of wire around the iron nail makes the electromagnet stronger, so it can attract more paper clips.",
+        good: "Excellent! You linked MORE coils to a STRONGER electromagnet — that's exactly what PSLE examiners look for.",
+        saveQ: "Explain why the electromagnet picked up more paper clips when the number of coils increased from 20 to 40."
+      },
+      greeting: "Hi Bryan! I'm Prof. Hoot. Pick your prediction in Step 1, then change the coils, batteries and core to see how many paper clips your electromagnet can lift!"
+    });
+  </script>
+</body>
+</html>

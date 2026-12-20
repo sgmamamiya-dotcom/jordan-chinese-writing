@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friction Ramp Lab — Bryan's Science Lab</title>
+  <link rel="stylesheet" href="../hub.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="lab-kit.css" />
+</head>
+<body>
+  <script src="lab-kit.js"></script>
+  <script>
+    // A toy car rolls down a ramp, then along a floor until friction stops it.
+    // Distance on the floor ≈ ramp height × 1.2 ÷ roughness (bigger roughness = more friction).
+    const surfaces = {
+      glass:     { label: "Glass",     emoji: "🪟", mu: 0.15, feel: "Very smooth", color: "#9ED8F0" },
+      wood:      { label: "Wood",      emoji: "🪵", mu: 0.25, feel: "Smooth",      color: "#C8955C" },
+      carpet:    { label: "Carpet",    emoji: "🟥", mu: 0.50, feel: "Rough",       color: "#B5485A" },
+      sandpaper: { label: "Sandpaper", emoji: "🟫", mu: 0.70, feel: "Very rough",  color: "#C9A56B" }
+    };
+    const order = Object.keys(surfaces); // smooth → rough
+    const distFor = (surface, height) => Math.round((height * 1.2) / surfaces[surface].mu);
+    const TRACK = 340; // cm shown on the floor
+
+    LabKit.start({
+      id: "friction",
+      emoji: "🚗",
+      title: "Friction Ramp — Virtual Lab",
+      subtitle: "P5 · Interactions (Forces) — Predict → Test on the bench → Explain like a PSLE Examiner",
+      topicLabel: "P5 · Forces — Friction",
+      initial: { surface: "wood", height: 20 },
+      controls: [
+        { type: "chips", key: "surface", label: "Floor:", options: order.map(id => ({ id, label: `${surfaces[id].emoji} ${surfaces[id].label}` })) },
+        { type: "slider", key: "height", label: "Ramp height", min: 10, max: 40, step: 5, unit: "cm" }
+      ],
+      predict: {
+        question: "If you change the floor from smooth <u>wood</u> to rough <u>carpet</u> (same ramp height), how far will the car travel?",
+        options: [
+          { id: "further", label: "Further" },
+          { id: "shorter", label: "Shorter distance" },
+          { id: "same", label: "Same distance" },
+          { id: "stuck", label: "Won't move at all" }
+        ]
+      },
+      canvasTitle: "Step 2 · Live Ramp Track (Real Physics)",
+      canvasHeight: 220,
+
+      compute(s) {
+        const f = surfaces[s.surface];
+        return { surface: s.surface, surfaceLabel: f.label, feel: f.feel, height: s.height, distanceCm: distFor(s.surface, s.height) };
+      },
+
+      draw(ctx, w, h, s, r) {
+        ctx.fillStyle = "#161133";
+        ctx.fillRect(0, 0, w, h);
+        const floorY = h - 52;
+        const rampW = 90, rampX = 16, maxRampH = floorY - 26;
+        const rampH = (s.height / 40) * maxRampH;
+        const x0 = rampX + rampW, x1 = w - 18;
+        const scale = (x1 - x0) / TRACK;
+        const f = surfaces[s.surface];
+
+        // ramp
+        ctx.fillStyle = "#6D5BC2";
+        ctx.strokeStyle = "#1D1640";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rampX, floorY); ctx.lineTo(rampX, floorY - rampH); ctx.lineTo(x0, floorY); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillStyle = "#E4DAFF";
+        ctx.textAlign = "left";
+        ctx.fillText(`${s.height} cm`, rampX + 4, floorY - rampH - 6);
+
+        // floor surface with texture
+        ctx.fillStyle = f.color;
+        ctx.fillRect(x0, floorY, x1 - x0, 14);
+        ctx.strokeRect(x0, floorY, x1 - x0, 14);
+        ctx.fillStyle = "rgba(29, 22, 64, 0.35)";
+        const step = { glass: 0, wood: 26, carpet: 7, sandpaper: 4 }[s.surface];
+        if (step) for (let x = x0 + 2; x < x1 - 2; x += step) {
+          if (s.surface === "wood") ctx.fillRect(x, floorY + 6, 14, 1.5);
+          else ctx.fillRect(x, floorY + 2 + ((x * 7) % 9), 2, 2);
+        }
+        if (s.surface === "glass") {
+          ctx.fillStyle = "rgba(255,255,255,0.6)";
+          for (let x = x0 + 20; x < x1; x += 70) ctx.fillRect(x, floorY + 3, 18, 2);
+        }
+
+        // ruler marks every 50 cm
+        ctx.fillStyle = "#E4DAFF";
+        ctx.textAlign = "center";
+        ctx.font = "bold 10px system-ui, sans-serif";
+        for (let d = 0; d <= TRACK; d += 50) {
+          const x = x0 + d * scale;
+          ctx.fillRect(x - 0.5, floorY + 14, 1, 6);
+          ctx.fillText(`${d}`, x, floorY + 31);
+        }
+        ctx.fillText("cm", x1 - 4, floorY + 44);
+
+        // trail + car
+        const stopX = x0 + Math.min(r.distanceCm, TRACK) * scale;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#FFC93C";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x0, floorY - 6); ctx.lineTo(stopX, floorY - 6); ctx.stroke();
+        ctx.restore();
+        // friction arrow (opposes motion), longer for rougher floors
+        const fl = 14 + f.mu * 50;
+        ctx.strokeStyle = "#FF6B4A";
+        ctx.fillStyle = "#FF6B4A";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(stopX - 6, floorY - 36); ctx.lineTo(stopX - 6 - fl, floorY - 36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(stopX - 12 - fl, floorY - 36); ctx.lineTo(stopX - 6 - fl, floorY - 41); ctx.lineTo(stopX - 6 - fl, floorY - 31); ctx.closePath(); ctx.fill();
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("friction", stopX - 10, floorY - 44);
+        // car body
+        ctx.fillStyle = "#FFC93C";
+        ctx.strokeStyle = "#1D1640";
+        ctx.lineWidth = 2;
+        ctx.fillRect(stopX - 2, floorY - 20, 34, 12);
+        ctx.strokeRect(stopX - 2, floorY - 20, 34, 12);
+        ctx.fillRect(stopX + 6, floorY - 28, 18, 8);
+        ctx.strokeRect(stopX + 6, floorY - 28, 18, 8);
+        ctx.fillStyle = "#1D1640";
+        [stopX + 6, stopX + 24].forEach(x => { ctx.beginPath(); ctx.arc(x, floorY - 5, 5, 0, Math.PI * 2); ctx.fill(); });
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 13px system-ui, sans-serif";
+        const label = r.distanceCm > TRACK ? `${r.distanceCm} cm (off the track!)` : `${r.distanceCm} cm`;
+        ctx.fillText(label, Math.min(stopX + 38, x1 - 140), floorY - 52 < 20 ? 20 : floorY - 60);
+      },
+
+      readout: r => `Travelled ${r.distanceCm} cm on ${r.surfaceLabel.toLowerCase()}`,
+      foot: { label: "Floor feels", value: r => r.feel },
+      table: [
+        { h: "Floor", v: t => `${surfaces[t.surface].emoji} ${t.surfaceLabel}` },
+        { h: "Surface", v: t => t.feel },
+        { h: "Ramp Height", v: t => `${t.height} cm` },
+        { h: "Distance Travelled", v: t => `${t.distanceCm} cm` }
+      ],
+      logMsg: (r, n) => `Logged Trial #${n}: ${r.surfaceLabel} floor, ramp ${r.height} cm → travelled ${r.distanceCm} cm.`,
+
+      missions: [
+        {
+          text: "🎯 Mission 1: Make the car travel more than 150 cm, then log 2 trials!",
+          check: (s, r, tr) => r.distanceCm > 150 && tr.length >= 2
+        },
+        {
+          text: "🎯 Mission 2: Fair test! Keep the ramp at 20 cm and log all 4 floor surfaces.",
+          check: (s, r, tr) => new Set(tr.filter(t => t.height === 20).map(t => t.surface)).size === 4
+        },
+        {
+          text: "🎯 Mission 3: Keep the SAME floor and log 3 different ramp heights. What's the pattern?",
+          check: (s, r, tr) => [...LabKit.groupBy(tr, t => t.surface).values()].some(g => new Set(g.map(t => t.height)).size >= 3)
+        }
+      ],
+
+      coach: {
+        compare(pred, s, r) {
+          const wd = distFor("wood", s.height), cp = distFor("carpet", s.height);
+          if (pred === "shorter") return { score: 1, reply: `Spot on! Carpet is rougher than wood, so there is more friction between the wheels and the floor. At ${s.height} cm the car goes ${wd} cm on wood but only ${cp} cm on carpet.` };
+          if (pred === "stuck") return { score: 0, reply: `The car still moves — gravity pulls it down the ramp so it gains speed. Friction on the carpet just slows it down sooner: ${cp} cm instead of ${wd} cm on wood.` };
+          return { score: 0, reply: `Let's test it! Keep the ramp at ${s.height} cm and switch between 🪵 Wood and 🟥 Carpet. Watch where the car stops (${wd} cm vs ${cp} cm).` };
+        },
+        conclude(trials) {
+          const bySurfaceAtHeight = [...LabKit.groupBy(trials, t => t.height).values()].filter(g => new Set(g.map(t => t.surface)).size >= 2);
+          const byHeight = [...LabKit.groupBy(trials, t => t.surface).values()].filter(g => new Set(g.map(t => t.height)).size >= 2);
+          const mixed = new Set(trials.map(t => t.height)).size > 1 && new Set(trials.map(t => t.surface)).size > 1;
+          const tip = mixed
+            ? "Change only ONE variable at a time: either the floor surface OR the ramp height. Use the same toy car each time."
+            : "Great fair test! You changed only one variable and kept the rest the same.";
+          if (bySurfaceAtHeight.length) {
+            const g = bySurfaceAtHeight.sort((a, b) => b.length - a.length)[0].slice().sort((a, b) => b.distanceCm - a.distanceCm);
+            const far = g[0], near = g[g.length - 1];
+            return { reply: `From a ramp height of ${far.height} cm, the car travelled the furthest on ${far.surfaceLabel.toLowerCase()} (${far.distanceCm} cm) and the shortest distance on ${near.surfaceLabel.toLowerCase()} (${near.distanceCm} cm). The rougher the surface, the greater the friction, so the shorter the distance the car travels.`, tip };
+          }
+          if (byHeight.length) {
+            const g = byHeight[0].slice().sort((a, b) => a.height - b.height), lo = g[0], hi = g[g.length - 1];
+            return { reply: `On the ${lo.surfaceLabel.toLowerCase()} floor, when the ramp height increased from ${lo.height} cm to ${hi.height} cm, the distance travelled increased from ${lo.distanceCm} cm to ${hi.distanceCm} cm. A higher ramp gives the car more speed at the bottom, so it travels further before friction stops it.`, tip };
+          }
+          return { reply: "Log at least 2 trials that differ in only one thing (the floor OR the ramp height) so I can spot the pattern.", tip };
+        },
+        chat(low, s, r) {
+          const f = surfaces[s.surface];
+          if (low.includes("hint")) return "Look closely at the floor pattern and the red friction arrow. The bumpier the floor, the bigger the arrow — and where does the car stop?";
+          if (low.includes("real-life") || low.includes("home")) return "Roll a toy car down a book ramp onto a tiled floor, then onto a rug. Measure how far it goes each time with a ruler! It's also why bathrooms have rubber mats and tyres have grooves.";
+          if (low.includes("height") || low.includes("higher") || low.includes("ramp")) return "A higher ramp lets gravity speed the car up more before it reaches the floor, so it can travel further before friction stops it.";
+          if (low.includes("useful") || low.includes("good") || low.includes("bad")) return "Friction is useful when we need grip — walking, braking a bicycle, writing with a pencil. It is unhelpful when it wears out shoes and tyres or makes machines heat up.";
+          if (low.includes("oil") || low.includes("reduce")) return "To reduce friction we can make surfaces smoother, add oil or grease, or use wheels and ball bearings.";
+          return `Friction is a force that opposes motion between two surfaces in contact. The ${f.label.toLowerCase()} floor is ${f.feel.toLowerCase()}, so friction between the wheels and the floor stops the car after ${r.distanceCm} cm.`;
+        }
+      },
+      quick: [
+        { label: "Why did that happen?", msg: "Why did that happen?" },
+        { label: "Give me a hint", msg: "Give me a hint without telling the full answer." },
+        { label: "Real-life tip", msg: "Give me one safe real-life example or home activity I can try." }
+      ],
+      psle: {
+        question: "Bryan released the same toy car from the same height on a ramp. The car travelled a shorter distance on carpet than on glass. Explain why.",
+        points: [
+          { label: "carpet is rougher than glass", any: ["rough", "not as smooth", "less smooth", "bumpy"] },
+          { label: "more friction between the wheels and the carpet slows the car down", any: ["more friction", "greater friction", "larger friction", "bigger friction", "more frictional", "greater frictional", "larger frictional", "friction is greater", "friction is more", "higher friction"] }
+        ],
+        weak: "Because the carpet is soft and the car gets tired.",
+        strong: "The carpet is rougher than the glass, so there is more friction between the wheels of the car and the carpet. The greater friction slows the car down more, so it stops after a shorter distance.",
+        model: "The carpet is rougher than glass, so there is more friction between the wheels and the carpet. The greater friction opposes the motion and slows the car down more, so it travels a shorter distance.",
+        good: "Excellent! You compared how rough the surfaces are AND linked it to more friction slowing the car down.",
+        saveQ: "Explain why the toy car travelled a shorter distance on carpet than on glass."
+      },
+      greeting: "Hi Bryan! I'm Prof. Hoot. Pick your prediction in Step 1, then change the floor and ramp height to see where the toy car stops. Watch the red friction arrow!"
+    });
+  </script>
+</body>
+</html>
