@@ -64,16 +64,28 @@
       font-weight: 800;
     }
 
-    .badge {
-      padding: 4px 10px;
+    .lab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: auto;
+      height: auto;
+      position: static;
+      flex: 0 0 auto;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 2px solid var(--ink);
       background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
       white-space: nowrap;
+      box-shadow: none;
     }
-    .badge.yellow { background: var(--yellow); }
-    .badge.green { background: #E5F5EA; color: #1f7a3f; }
-    .badge.warn { background: #FFF7DD; color: #8A5B00; }
+    .lab-badge.yellow { background: var(--yellow); color: var(--ink); }
+    .lab-badge.green { background: #E5F5EA; color: #1f7a3f; }
+    .lab-badge.warn { background: #FFF7DD; color: #8A5B00; }
 
     select.provider-pick {
       font-family: var(--body);
@@ -103,6 +115,7 @@
 
     .banner h1 {
       margin: 0;
+      color: var(--ink);
       font-family: var(--display);
       font-size: clamp(22px, 4vw, 30px);
       line-height: 1.15;
@@ -503,8 +516,8 @@
           <option value="claude">Claude</option>
           <option value="openai">GPT</option>
         </select>
-        <span id="aiStatus" class="badge warn">AI: Ready to connect</span>
-        <span id="xpBadge" class="badge yellow">⭐ 0 Lab Points</span>
+        <span id="aiStatus" class="lab-badge warn">AI: Ready to connect</span>
+        <span id="xpBadge" class="lab-badge yellow">⭐ 0 Lab Points</span>
       </div>
     </div>
 
@@ -520,7 +533,7 @@
     <!-- Mission Bar -->
     <div class="mission">
       <span id="missionText">🎯 Mission 1: Move the apple closer to the torch to make a giant shadow at least 26 cm tall, then log 2 trials!</span>
-      <span id="missionStatus" class="badge">In progress</span>
+      <span id="missionStatus" class="lab-badge">In progress</span>
     </div>
 
     <!-- Main Panel -->
@@ -607,7 +620,7 @@
                   <small>Sees your live setup &amp; coaches gently</small>
                 </div>
               </div>
-              <span class="badge yellow" style="font-size:11.5px; padding:2px 8px;">Socratic</span>
+              <span class="lab-badge yellow" style="font-size:11.5px; padding:2px 9px;">Socratic</span>
             </div>
 
             <div id="chatBox" class="buddy-msgs"></div>
@@ -801,7 +814,7 @@
 
     function setAiStatus(text, cls) {
       aiStatus.textContent = text;
-      aiStatus.className = `badge ${cls}`;
+      aiStatus.className = `lab-badge ${cls}`;
     }
 
     async function askCoach({ mode, studentMessage }) {
@@ -1106,7 +1119,7 @@
         awardPoints(20);
         const st = document.getElementById("missionStatus");
         st.textContent = "✅ Complete! (+20 pts)";
-        st.className = "badge green";
+        st.className = "lab-badge green";
         addMsg("ai", "WOO-HOO! You completed your mission! Try logging more distances or test your skills in the PSLE Explain tab.");
       }
     }
@@ -1345,7 +1358,7 @@
       document.getElementById("missionText").textContent = missions[state.missionIndex].text;
       const st = document.getElementById("missionStatus");
       st.textContent = "In progress";
-      st.className = "badge";
+      st.className = "lab-badge";
       checkMission();
     });
 
