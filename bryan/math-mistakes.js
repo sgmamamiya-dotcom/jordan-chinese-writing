@@ -37,6 +37,28 @@ window.MATH_MISTAKES = [
     habit: 'Painted cubes: corner = 3 faces, edge = 2 faces, middle of a face = 1 face, inside = 0 faces. Decide where the cubes sit first, then take 2 off each length before you multiply.'
   },
   {
+    id: '2026-12-equal-number-packs',
+    date: '2026-12-20',
+    source: 'Practice paper · Q9',
+    topic: 'Equal number · different pack sizes',
+    q: 'Miss Siti bought an equal number of notebooks and pencils for her class. The notebooks were sold in packs of 8 for $7 and the pencils were sold in packs of 5 for $4.80. She paid $293.60 in total.\n\nHow many notebooks and pencils did she buy altogether?',
+    answer: 320,
+    unit: 'items',
+    hint: 'Keep buying packs of 8 notebooks and packs of 5 pencils. What is the first number where you have the same number of each?',
+    steps: [
+      'Equal number, packs of 8 and packs of 5 → the lowest common multiple of 8 and 5 is 40.',
+      'Make one group = 40 notebooks + 40 pencils.',
+      '40 notebooks = 5 packs → 5 × $7 = $35',
+      '40 pencils = 8 packs → 8 × $4.80 = $38.40',
+      'One group costs $35 + $38.40 = $73.40',
+      'Number of groups = $293.60 ÷ $73.40 = 4',
+      'Each group has 40 + 40 = 80 items, so 4 × 80 = 320'
+    ],
+    trap: 'Using fractions, with u = the number of each item: u/8 × 7 + u/5 × 4.80 = 293.60 is correct, but u/5 × 24/5 is 24/25 u, NOT 24/5 u. Forgetting the second ÷ 5 gives 227/40 u = 293.60, which does not divide exactly. Another slip is stopping at 160, which is only the notebooks (or only the pencils).',
+    check: '160 notebooks = 20 packs → 20 × $7 = $140. 160 pencils = 32 packs → 32 × $4.80 = $153.60. $140 + $153.60 = $293.60 ✓',
+    habit: '"Equal number" + different pack sizes → find the lowest common multiple and make one group. If a "how many" answer is not a whole number, stop and look back for a slip.'
+  },
+  {
     id: '2026-11-work-rate-together',
     date: '2026-11-22',
     source: 'Think Academy · Challenge',
