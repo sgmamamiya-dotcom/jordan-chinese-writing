@@ -35,6 +35,22 @@ th{font-size:13px;color:var(--mute);white-space:nowrap}
 td.n{text-align:center;font-weight:700;white-space:nowrap}
 .note{color:var(--mute);font-size:13.5px;margin:10px 0 0}
 .spark{display:block;width:100%;height:70px;margin:4px 0 10px}
+.hw-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.hw-form label{display:flex;flex-direction:column;font-size:13.5px;font-weight:700;color:var(--mute);gap:4px}
+.hw-form .wide{grid-column:1/-1}
+.hw-form input,.hw-form select{font:16px var(--body);padding:9px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);min-height:44px}
+.hw-form button{grid-column:1/-1;font:700 16px var(--body);min-height:46px;border-radius:999px;border:3px solid var(--ink);background:var(--purple);color:#fff;cursor:pointer}
+.hw-kid{margin-top:14px}
+.hw-kid h4{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hw-kid h4 a{font:700 13.5px var(--body);color:var(--purple)}
+.hw-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E6E0FA}
+.hw-item .st{font-size:18px;line-height:1.3;width:22px;text-align:center}
+.hw-item .tx{flex:1;min-width:0}
+.hw-item .tx b{display:block;overflow-wrap:anywhere}
+.hw-item .tx small{color:var(--mute);font-size:13.5px}
+.hw-item.done .tx b{text-decoration:line-through;color:var(--mute)}
+.hw-item button{font:700 13px var(--body);border:2px solid #C9C2E3;background:#fff;color:var(--mute);border-radius:999px;padding:3px 10px;cursor:pointer}
+@media(max-width:520px){.hw-form{grid-template-columns:1fr}}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -43,6 +59,21 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
   <a class="back" href="index.html">← Home</a>
   <h1>家长看板</h1>
   <p class="hello" id="today"></p>
+
+
+  <section class="panel" id="homework">
+    <h3>Homework · 布置作业 <small style="font:700 13px var(--body);color:var(--mute)">（试用版）</small></h3>
+    <p class="sub">在这里加作业，会出现在孩子的「My homework」页面（首页和孩子主页有提醒标记）。孩子打勾后，这里会显示完成。也可以在孩子页面打印出来。</p>
+    <form class="hw-form" id="hwForm" autocomplete="off">
+      <label>给谁<select id="hwKid"><option value="jordan">Jordan</option><option value="bryan">Bryan</option></select></label>
+      <label>截止日期（可不填）<input type="date" id="hwDue"></label>
+      <label class="wide">作业内容<input id="hwTitle" required maxlength="140" placeholder="e.g. Read 2 pages of Baby Sloth aloud"></label>
+      <label>科目（可不填）<input id="hwSubj" maxlength="40" placeholder="English / 华文 / Math"></label>
+      <label>备注（可不填）<input id="hwNote" maxlength="200" placeholder="e.g. Ask Kor Kor to check"></label>
+      <button type="submit">＋ 布置作业</button>
+    </form>
+    <div id="hwLists"><p class="note">正在读取作业…</p></div>
+  </section>
 
   <h2>Bryan</h2>
 
@@ -264,6 +295,52 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
     render(res[0].data, res[1].error ? null : res[1].data, false);
     $('cloud').textContent = '☁️ 进度来自网上存档，刷新页面可看最新。';
   }).catch(function () { render(null, null, true); });
+})();
+</script>
+<script src="homework.js"></script>
+<script>
+(function () {
+  var NAMES = { jordan: 'Jordan', bryan: 'Bryan' }, data = {};
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function day(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function item(kid, i) {
+    var bits = [];
+    if (i.subject) bits.push(esc(i.subject));
+    if (i.due) bits.push('截止 ' + day(i.due) + (!i.done && i.due < Homework.today() ? '（已过期）' : ''));
+    if (i.done && i.doneAt) bits.push('完成于 ' + new Date(i.doneAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+    if (i.note) bits.push(esc(i.note));
+    return '<div class="hw-item' + (i.done ? ' done' : '') + '"><span class="st">' + (i.done ? '✅' : '⬜') + '</span><span class="tx"><b>' + esc(i.title) + '</b><small>' + bits.join(' · ') + '</small></span>' +
+      '<button type="button" data-kid="' + kid + '" data-del="' + esc(i.id) + '">删除</button></div>';
+  }
+  function render() {
+    $('hwLists').innerHTML = ['jordan', 'bryan'].map(function (kid) {
+      var d = data[kid] || { items: [] };
+      var open = d.items.filter(function (i) { return !i.done; }), done = d.items.filter(function (i) { return i.done; });
+      done.sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); });
+      return '<div class="hw-kid"><h4>' + NAMES[kid] + ' <span style="font:700 14px var(--body);color:var(--mute)">未完成 ' + open.length + ' · 已完成 ' + done.length + '</span> <a href="homework.html?kid=' + kid + '">打开孩子的页面 →</a></h4>' +
+        (d.items.length ? open.concat(done.slice(0, 8)).map(function (i) { return item(kid, i); }).join('') : '<p class="note" style="margin:0">还没有作业。</p>') + '</div>';
+    }).join('') + (Homework.online ? '' : '<p class="note">⚠️ 暂时连不上网上存档，作业只存在这台设备，孩子那边看不到。</p>');
+  }
+  function reload() { return Promise.all(['jordan', 'bryan'].map(function (k) { return Homework.load(k).then(function (d) { data[k] = d; }); })).then(render); }
+  $('hwForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var kid = $('hwKid').value, title = $('hwTitle').value.trim();
+    if (!title) return;
+    var it = { id: Homework.newId(), title: title, subject: $('hwSubj').value.trim(), note: $('hwNote').value.trim(), due: $('hwDue').value || '', created: Date.now(), done: false, doneAt: null };
+    var btn = e.target.querySelector('button'); btn.disabled = true;
+    Homework.change(kid, function (d) { d.items.push(it); }).then(function (d) {
+      data[kid] = d; render(); $('hwTitle').value = ''; $('hwNote').value = ''; $('hwDue').value = ''; btn.disabled = false; $('hwTitle').focus();
+    });
+  });
+  $('hwLists').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    if (!confirm('删除这项作业？')) return;
+    var kid = b.getAttribute('data-kid'), id = b.getAttribute('data-del');
+    Homework.change(kid, function (d) { d.items = d.items.filter(function (i) { return i.id !== id; }); }).then(function (d) { data[kid] = d; render(); });
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reload(); });
+  reload();
 })();
 </script>
 </body>
