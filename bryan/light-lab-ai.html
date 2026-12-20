@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Light &amp; Shadows AI Lab — Bryan's Science Lab</title>
+  <title>Light &amp; Shadows Lab — Bryan's Science Lab</title>
   <link rel="stylesheet" href="../hub.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,17 +87,6 @@
     .lab-badge.green { background: #E5F5EA; color: #1f7a3f; }
     .lab-badge.warn { background: #FFF7DD; color: #8A5B00; }
 
-    select.provider-pick {
-      font-family: var(--body);
-      font-weight: 800;
-      font-size: 13px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--card);
-      color: var(--ink);
-      cursor: pointer;
-    }
 
     .banner {
       background: #FFF6D6;
@@ -511,12 +500,6 @@
     <div class="topbar">
       <a class="back" href="science.html">← Bryan's Science Lab</a>
       <div class="status-row">
-        <select id="providerSelect" class="provider-pick" aria-label="AI coach model">
-          <option value="auto">🤖 Auto (Claude → GPT)</option>
-          <option value="claude">Claude</option>
-          <option value="openai">GPT</option>
-        </select>
-        <span id="aiStatus" class="lab-badge warn">AI: Ready to connect</span>
         <span id="xpBadge" class="lab-badge yellow">⭐ 0 Lab Points</span>
       </div>
     </div>
@@ -524,7 +507,7 @@
     <!-- Banner -->
     <div class="banner">
       <div>
-        <h1><span class="dot"></span> 🔦 Light &amp; Shadows — AI Virtual Lab</h1>
+        <h1><span class="dot"></span> 🔦 Light &amp; Shadows — Virtual Lab</h1>
         <p>P4 · Energy — Predict → Test on the bench → Explain like a PSLE Examiner</p>
       </div>
       <button id="newMissionBtn" type="button" class="pill sm">🎲 New Mission</button>
@@ -539,13 +522,13 @@
     <!-- Main Panel -->
     <div class="panel">
       <div class="tabs" role="tablist">
-        <button type="button" class="pill" aria-pressed="true" data-tab="lab">🧪 Experiment + AI Buddy</button>
+        <button type="button" class="pill" aria-pressed="true" data-tab="lab">🧪 Experiment + Lab Buddy</button>
         <button type="button" class="pill" aria-pressed="false" data-tab="table">📊 Data Log (<span id="trialCount">0</span>)</button>
         <button type="button" class="pill" aria-pressed="false" data-tab="psle">📝 PSLE Explain</button>
         <button type="button" class="pill" aria-pressed="false" data-tab="mistakes">📒 Lab Mistakes (<span id="mistakeCount">0</span>)</button>
       </div>
 
-      <!-- TAB 1: Experiment + AI Buddy -->
+      <!-- TAB 1: Experiment + Lab Buddy -->
       <section id="tab-lab">
         <div class="lab-grid">
 
@@ -610,13 +593,13 @@
             </div>
           </div>
 
-          <!-- Right: Prof. Hoot AI Lab Buddy -->
+          <!-- Right: Prof. Hoot Lab Buddy -->
           <div class="buddy">
             <div class="buddy-head">
               <div style="display:flex; align-items:center; gap:8px;">
                 <span style="font-size:24px;">🦉</span>
                 <div>
-                  <strong>Prof. Hoot — AI Lab Buddy</strong>
+                  <strong>Prof. Hoot — Lab Buddy</strong>
                   <small>Sees your live setup &amp; coaches gently</small>
                 </div>
               </div>
@@ -646,7 +629,7 @@
           <h3 style="margin:0; font-family:var(--display); font-size:22px;">My Experiment Data Log</h3>
           <div class="chips">
             <button id="clearTrialsBtn" type="button" class="pill sm">Clear log</button>
-            <button id="aiConcludeBtn" type="button" class="btn purple">✨ AI Write My Conclusion</button>
+            <button id="aiConcludeBtn" type="button" class="btn purple">✨ Write My Conclusion</button>
           </div>
         </div>
 
@@ -713,7 +696,6 @@
   </div>
 
   <script>
-    const API_URL = "/api/lab-coach";
     const LS_TRIALS = "bryan_light_lab_trials_v1";
     const LS_MISTAKES = "bryan_light_lab_mistakes_v1";
     const LS_POINTS = "bryan_light_lab_points_v1";
@@ -808,47 +790,12 @@
       };
     }
 
-    // ---------- AI Bridge (calls Vercel /api/lab-coach with graceful local fallback) ----------
-    const aiStatus = document.getElementById("aiStatus");
-    const providerSelect = document.getElementById("providerSelect");
-
-    function setAiStatus(text, cls) {
-      aiStatus.textContent = text;
-      aiStatus.className = `lab-badge ${cls}`;
-    }
-
+    // ---------- Lab Buddy (rule-based, runs fully in the browser — no AI APIs) ----------
     async function askCoach({ mode, studentMessage }) {
-      const payload = {
-        mode,
-        provider: providerSelect.value,
-        prediction: state.prediction,
-        simState: computePhysics(),
-        trials: state.trials.slice(-15),
-        studentMessage
-      };
-
-      try {
-        const resp = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-
-        const label = data.provider === "openai" ? "GPT" : "Claude";
-        setAiStatus(
-          data.fallbackUsed ? `🟢 ${label} (fallback)` : `🟢 ${label} Live`,
-          "green"
-        );
-        return { ...data, isLive: true };
-      } catch (err) {
-        setAiStatus("🟡 Local fallback", "warn");
-        return { ...localFallback(mode, studentMessage), isLive: false, fallbackReason: err.message };
-      }
+      return localCoach(mode, studentMessage);
     }
 
-    function localFallback(mode, msg) {
+    function localCoach(mode, msg) {
       const phys = computePhysics();
       const low = (msg || "").toLowerCase();
 
@@ -1211,8 +1158,7 @@
         studentMessage: `My prediction is: ${labels[state.prediction]}. Compare it with the current live simulation.`
       });
       thinking.remove();
-      const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
-      addMsg("ai", res.reply, meta);
+      addMsg("ai", res.reply);
       if (res.score === 1) awardPoints(10);
       btn.disabled = false;
       checkMission();
@@ -1234,8 +1180,7 @@
         const thinking = addMsg("ai", "Thinking…");
         const res = await askCoach({ mode: "chat", studentMessage: q });
         thinking.remove();
-        const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
-        addMsg("ai", res.reply, meta);
+        addMsg("ai", res.reply);
       });
     });
 
@@ -1251,8 +1196,7 @@
       const thinking = addMsg("ai", "Thinking…");
       const res = await askCoach({ mode: "chat", studentMessage: q });
       thinking.remove();
-      const meta = res.isLive ? `via ${res.provider} (${res.model})` : "local offline reply";
-      addMsg("ai", res.reply, meta);
+      addMsg("ai", res.reply);
       sendBtn.disabled = false;
     });
 
