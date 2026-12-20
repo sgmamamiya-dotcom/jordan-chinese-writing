@@ -33,5 +33,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'After a prompt to add a clear ending, suggested extending recess from 20 minutes to 40 minutes or one hour. The answer included a specific suggestion but remained unfinished.',
     evidence: 'Opinion: “I think recess should be a bit more longer instead of just 20 minutes.” Personal example: “Sometimes when I just finish my food, the bell rang, or maybe I was just in the middle of setting up the chessboard, the bell rang.”',
     focus: 'For Primary 2-level speaking, practise answering in 3–4 connected sentences using opinion + reason + example + ending. Continue reading aloud at a comfortable pace; pronunciation was not formally assessed from the transcript.'
+  },
+  {
+    date: '2026-12-20',
+    book: 'Short passage: Tom and his puppy Max',
+    activity: 'Warm-up conversation (favourite food), read-aloud of a short passage, then pet conversation',
+    cs: 3,
+    org: 3,
+    flu: 3,
+    ind: 3,
+    evidence_summary: 'Read every sentence of the passage, with one word-order change (“wakes up Tom” for “wakes Tom up”). Food answer: “Watermelon is full of juice and the juice is sweet … it’s soft so it’s easy to chew.” Pet answer: “I would choose a cat since they’re cute, small, and very fun to play with.” A few repeats such as “it could be be be”.',
+    strength: 'Good describing words (“sour and sweet at the same time”, “full of juice”, “cute and small”) and reasons with “because” and “since”.',
+    priority: 'Finish ideas clearly instead of trailing off with “I’m not sure”.',
+    retry: 'Improved',
+    retry_detail: 'First answer about the cat: “I might give it such as Kitty or maybe like I’m not sure.” Retry, in one go: “I will name my cat Kitty because it is sweet and cute”, and he added a game. The game part still trailed off.',
+    evidence: 'Reading aloud: complete; pronunciation not judged from the transcript. Needed one nudge for the cat’s name and the game question.',
+    focus: 'Try a picture with three short questions; give a full answer even when unsure, e.g. “I’m not sure, but I might…”.'
   }
 ];
