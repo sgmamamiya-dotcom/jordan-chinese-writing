@@ -99,5 +99,44 @@ window.MATH_MISTAKES = [
     trap: 'Stopping at ∠DHE = 93° and writing that as the answer. The question asks for ∠DHJ, which is the angle NEXT to it on the straight line JE.',
     check: '∠DHJ + ∠DHE = 87° + 93° = 180° (angles on a straight line) ✓',
     habit: 'See parallel lines (the arrows) → look for alternate angles (the "Z" shape). Before writing, read the angle name again: which three letters?'
+  },
+  {
+    id: '2026-12-rubber-bands-b',
+    date: '2026-12-20',
+    source: 'Practice paper · Q16(b)',
+    topic: 'Excess · rubber bands in bags (b)',
+    q: 'Rina has a total of 1284 red and yellow rubber bands. She has 828 fewer red rubber bands than yellow rubber bands. She packs all the red rubber bands equally into red paper bags and packs all the yellow rubber bands into yellow paper bags. There are four times as many yellow paper bags as red paper bags. Each yellow paper bag contains 6 more rubber bands than each red paper bag.\n\n(b) How many bags of red rubber bands does Rina have?',
+    answer: 6,
+    unit: 'bags',
+    hint: 'Pretend every yellow bag holds the SAME number as a red bag. How many yellow rubber bands would there be then? Compare that with the real number.',
+    steps: [
+      'Yellow = (1284 + 828) ÷ 2 = 1056. Red = 1284 − 1056 = 228.',
+      'Pretend each yellow bag holds the same number as a red bag. There are 4 times as many yellow bags, so yellow would be 228 × 4 = 912.',
+      'The real number is 1056, so the extra is 1056 − 912 = 144.',
+      'The extra comes from the 6 more in every yellow bag. Each red bag is matched with 4 yellow bags, so each red bag brings 4 × 6 = 24 extra.',
+      'Number of red bags = 144 ÷ 24 = 6'
+    ],
+    trap: 'Writing 228. That is the number of red rubber BANDS, but the question asks for the number of BAGS. The other trap is guessing the number of bags (1, 2, 3, ...) and testing each one. The "pretend they are the same" step gets there directly.',
+    check: '6 red bags: 228 ÷ 6 = 38 in each. 24 yellow bags: 1056 ÷ 24 = 44 in each. 44 − 38 = 6 more ✓',
+    habit: 'See "each ... has 6 more than each ..."? Pretend they are equal first, find the total extra, then ask where the extra came from. Circle what the question wants: bands or bags?'
+  },
+  {
+    id: '2026-12-rubber-bands-c',
+    date: '2026-12-20',
+    source: 'Practice paper · Q16(c)',
+    topic: 'Excess · rubber bands in bags (c)',
+    q: 'Rina has a total of 1284 red and yellow rubber bands. She has 828 fewer red rubber bands than yellow rubber bands. She packs all the red rubber bands equally into red paper bags and packs all the yellow rubber bands into yellow paper bags. There are four times as many yellow paper bags as red paper bags. Each yellow paper bag contains 6 more rubber bands than each red paper bag.\n\n(c) How many rubber bands are there in each yellow bag?',
+    answer: 44,
+    unit: 'rubber bands',
+    hint: 'Use your answer to (b). How many yellow bags are there?',
+    steps: [
+      'From (b), there are 6 red bags.',
+      'Yellow bags = 4 × 6 = 24.',
+      'Yellow rubber bands = 1056.',
+      'In each yellow bag: 1056 ÷ 24 = 44'
+    ],
+    trap: 'Mixing up the two 6s. In 4 × 6 = 24 yellow bags, the 6 is the number of RED BAGS from (b). It is not the "6 more rubber bands" in the question. They just happen to be the same number.',
+    check: 'Each red bag: 228 ÷ 6 = 38. 38 + 6 = 44 ✓',
+    habit: 'Write a label next to every number: 6 bags, 6 more bands, 24 yellow bags. Then two numbers that look the same cannot confuse you.'
   }
 ];
