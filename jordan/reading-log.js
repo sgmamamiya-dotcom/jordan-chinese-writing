@@ -49,5 +49,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'First answer about the cat: “I might give it such as Kitty or maybe like I’m not sure.” Retry, in one go: “I will name my cat Kitty because it is sweet and cute”, and he added a game. The game part still trailed off.',
     evidence: 'Reading aloud: complete; pronunciation not judged from the transcript. Needed one nudge for the cat’s name and the game question.',
     focus: 'Try a picture with three short questions; give a full answer even when unsure, e.g. “I’m not sure, but I might…”.'
+  },
+  {
+    date: '2026-12-21',
+    book: 'Passage: Technology for Travel',
+    activity: 'Read-aloud, summary of the passage, then conversation (favourite way to travel; invent a new travel technology)',
+    cs: 3,
+    org: 3,
+    flu: 2,
+    ind: 3,
+    evidence_summary: 'Read the whole passage, with one small repeat (“They can they can drive”). Summary: “The passage is about technology for travel. There are many kinds of technology used for travel.” then gave the bicycle, car and airplane examples. Reasons for liking the car: “if I open the windows, I could feel the breeze from the outside air.” Long answers had many repeats, e.g. “the the the sound from the airplane plane”, “so so so uh, uh”.',
+    strength: 'Strong summary (main idea first, then all three examples) and lots of original ideas: an invention of floating pods on tracks with smart green lights, parking at stations and a reverse button.',
+    priority: 'Fluency in long answers: fewer repeated words, and keeping each answer to a few clear sentences instead of one very long one.',
+    retry: 'Not assessed',
+    retry_detail: 'No retry was done in this session.',
+    evidence: 'Reading aloud: complete; pronunciation not judged from the transcript. Answered every question on his own; only small nudges, such as “Try starting with because”. Tip given: “drive a car” or “ride in a car”, not “ride a car”.',
+    focus: 'For longer answers, plan 3 sentences (idea, reason, example) and stop; practise “drive a car” / “ride in a car”.'
   }
 ];
