@@ -53,4 +53,12 @@ window.ORAL_LOG = [
     strength: 'Thoughtful inferences, e.g. the boy “seemed to not care about the elderly lady”; a practical example for phones (contacting a parent urgently or asking permission to borrow a book).',
     priority: 'Fluency: fewer restarts and repeated words; full answers without prompting.',
     retry_detail: 'After a retry the girl sentence came out smooth in one go. Grammar tip given: “I want to”, not “I will want to”.' }
+  ,
+  { date: '2026-12-23', topic: 'Extended 10-min conversation: holiday trip to China; great-grandmother\u2019s 90th birthday; do children spend enough time with older relatives; video call vs meeting in person', conv: 16, reading: 'Not done',
+    cs: 3, org: 3, flu: 2, ind: 2, retry: 'Yes',
+    focus: 'Opinion answers in one go: point → \u201cThis is because…\u201d → \u201cFor example…\u201d without prompting; keep pausing before the first sentence.',
+    evidence_summary: 'Complete sentences: \u201cThe first thing I noticed when I got off the plane was how cold the surroundings were.\u201d Organisation: told the holiday in time order (packing, the trip, back to the usual routine) and ended with a balanced view: video calls \u201ccould provide an alternative, but face to face meeting would be better\u201d. Fluency: \u201cThe most immediate ex- the most immediate effect effect the country had on me, me as I as I depart\u2026\u201d. Independence: needed prompts to add a reason and an example to his opinion.',
+    strength: 'Rich vocabulary (\u201calighted\u201d, \u201cadapted\u201d, \u201cperplexed and bewildered\u201d) and a mature, balanced opinion that weighed both sides.',
+    priority: 'Fluency: still many restarts on first attempts; give reason and example without being asked.',
+    retry_detail: 'Two clear improvements: the plane sentence came out smooth on the retry, and the final opinion was much smoother (\u201cI think having video calls can help us stay in touch, but face to face meetings are better in my opinion.\u201d). Tips given: \u201cthe temperature was much lower than in Singapore\u201d; we blow out the candles, not the cake.' }
 ];
