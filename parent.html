@@ -114,12 +114,21 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
     <div id="jordan-reading"></div>
   </section>
 
+
+  <h2>Debate · 辩论练习</h2>
+  <section class="panel">
+    <h3>Debate practice with Claude</h3>
+    <p class="sub">Bryan 和 Jordan 的辩论练习：辩题、正反方、谁赢了、各自的亮点和下次重点。</p>
+    <div id="debate"></div>
+  </section>
+
   <p class="note" id="cloud"></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bryan/oral-log.js"></script>
 <script src="bryan/composition-log.js"></script>
 <script src="jordan/reading-log.js"></script>
+<script src="debate-log.js"></script>
 <script>
 (function () {
   var SB_URL = 'https://uscpgatqeeqejbwnvyoh.supabase.co';
@@ -341,6 +350,19 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reload(); });
   reload();
+})();
+</script>
+<script>
+(function () {
+  var L = (window.DEBATE_LOG || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }), el = document.getElementById('debate');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function day(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function kid(name, k) { return k ? '<p style="margin:8px 0 0"><b>' + name + '</b><br><small style="color:var(--mute)">Points: ' + esc(k.points) + '</small><br>👍 ' + esc(k.best) + '<br>🎯 ' + esc(k.next) + '</p>' : ''; }
+  el.innerHTML = L.length ? L.map(function (d) {
+    return '<div style="padding:10px 0;border-bottom:1px solid #E6E0FA"><b>' + day(d.date) + ' · “' + esc(d.motion) + '”</b><br>' +
+      '<small style="color:var(--mute)">' + esc(d.format) + '<br>Proposition: ' + esc(d.sides.proposition) + ' · Opposition: ' + esc(d.sides.opposition) + '</small><br>' +
+      '<span class="chip ok" style="display:inline-block;margin-top:6px">🏆 Winner: ' + esc(d.winner) + '</span>' + kid('Bryan', d.bryan) + kid('Jordan', d.jordan) + '</div>';
+  }).join('') : '<p class="note">还没有辩论记录。</p>';
 })();
 </script>
 </body>
