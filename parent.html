@@ -113,6 +113,11 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
     <p class="sub">按每次阅读练习记录表现。四项能力使用 1–4 分；证据不足时显示 Not assessed，不作猜测。</p>
     <div id="jordan-reading"></div>
   </section>
+  <section class="panel">
+    <h3>English spelling · 英文听写</h3>
+    <p class="sub">每次听写第一次就拼对的字数，以及需要再练的单词。</p>
+    <div id="jordan-spelling"></div>
+  </section>
 
 
   <h2>Debate · 辩论练习</h2>
@@ -128,6 +133,7 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
 <script src="bryan/oral-log.js"></script>
 <script src="bryan/composition-log.js"></script>
 <script src="jordan/reading-log.js"></script>
+<script src="jordan/spelling-log.js"></script>
 <script src="debate-log.js"></script>
 <script>
 (function () {
@@ -243,6 +249,19 @@ td.n{text-align:center;font-weight:700;white-space:nowrap}
     $('jordan-reading').innerHTML = h;
   }
   renderJordanReading();
+
+  // ---------- Jordan English spelling log (jordan/spelling-log.js) ----------
+  function renderJordanSpelling() {
+    var S = (window.JORDAN_SPELLING_LOG || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    if (!S.length) { $('jordan-spelling').innerHTML = '<p class="note">还没有听写记录。</p>'; return; }
+    var h = '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Word list</th><th>First try</th><th>Practise again</th><th>Next focus</th></tr></thead><tbody>';
+    S.reverse().forEach(function (r) {
+      h += '<tr><td style="white-space:nowrap">' + fmt(parseDay(r.date)) + '</td><td><b>' + esc(r.list) + '</b><br>' + esc(r.words.join(', ')) + '<br><small>' + esc(r.mode) + '</small></td>' +
+        '<td class="n">' + r.score + '/' + r.total + '</td><td><b>' + esc(r.again.join(', ') || '—') + '</b></td><td>' + esc(r.focus) + '</td></tr>';
+    });
+    $('jordan-spelling').innerHTML = h + '</tbody></table></div><p class="note"><b>Latest notes:</b> ' + esc(S[0].notes) + '</p>';
+  }
+  renderJordanSpelling();
 
   // ---------- practice pages (Supabase: learning_progress, newsletter) ----------
   function render(rows, news, failed) {
