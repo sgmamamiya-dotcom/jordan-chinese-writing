@@ -65,5 +65,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'No retry was done in this session.',
     evidence: 'Reading aloud: complete; pronunciation not judged from the transcript. Answered every question on his own; only small nudges, such as “Try starting with because”. Tip given: “drive a car” or “ride in a car”, not “ride a car”.',
     focus: 'For longer answers, plan 3 sentences (idea, reason, example) and stop; practise “drive a car” / “ride in a car”.'
+  },
+  {
+    date: '2026-12-25',
+    book: 'My Father’s Dragon',
+    activity: 'Talk about the story, then read page 71 aloud',
+    cs: 3,
+    org: 2,
+    flu: 2,
+    ind: 3,
+    evidence_summary: 'Remembered the rocks, the crocodiles and lollipops, the toothbrush, the lion and the ending. Read all of page 71 and on into the next sentence. Long answers had many repeats, e.g. “that’s why why why he used he uh, he uh, taught taught”.',
+    strength: 'Knows the story well and worked out why Elmer did not fight: a person is far too small against “a gigantic animal”. He made up his own comparison of a robot against a rhino.',
+    priority: 'Explain one step at a time. His crocodile bridge answer had the right idea, but the steps were hard to follow.',
+    retry: 'Improved',
+    retry_detail: 'First heard as “the most attractive baby dragon”; on the second try he read “He was the most excited baby dragon that ever lived” correctly. The other corrected lines were not reread.',
+    evidence: 'Words heard differently from the page: “naughty” for “moody”, “running” for “riding”, “turning around” for “cutting the rope”, “rabbit circles” for “raced around in circles”. Some may be microphone errors, as Jordan said; pronunciation was not judged. He said “hippo” for the rhinoceros and needed help with the word “mane”. Bryan joined in to explain why the animals needed the dragon to cross the river, so that answer is not counted.',
+    focus: 'Retell the crocodile bridge in 3 short sentences using first, then, finally. Reread the lines with moody, riding and raced.'
   }
 ];
