@@ -61,4 +61,12 @@ window.ORAL_LOG = [
     strength: 'Rich vocabulary (\u201calighted\u201d, \u201cadapted\u201d, \u201cperplexed and bewildered\u201d) and a mature, balanced opinion that weighed both sides.',
     priority: 'Fluency: still many restarts on first attempts; give reason and example without being asked.',
     retry_detail: 'Two clear improvements: the plane sentence came out smooth on the retry, and the final opinion was much smoother (\u201cI think having video calls can help us stay in touch, but face to face meetings are better in my opinion.\u201d). Tips given: \u201cthe temperature was much lower than in Singapore\u201d; we blow out the candles, not the cake.' }
+  ,
+  { date: '2026-12-26', topic: 'PSLE style: Christmas at home (Jordan giving presents); MRT rush-hour picture (reserved seat, offering seats); giving up my seat; should reserved seats stay empty', conv: 16, reading: 'Not done',
+    cs: 3, org: 3, flu: 2, ind: 2, retry: 'Yes',
+    focus: 'Give opinion → \u201cThis is because…\u201d → \u201cFor example…\u201d in one go without prompting; pause before starting.',
+    evidence_summary: 'Complete sentences: \u201cA teenager nearby is sitting on a reserved seat playing a game with headphones on.\u201d Organisation: opened the picture with the setting and a reason (\u201cthe train is crowded\u2026 a scene from 5 to 6 p.m.\u201d), then each person in turn. Fluency: \u201cThis is this is because this is because cause reserved seats se- seats are for the are for people who who who\u2026\u201d. Independence: needed separate prompts for the reason and the example.',
+    strength: 'Clever inference that the teenager did not hear others because of his headphones; a sensible condition in his opinion (\u201cas long as they are willing to give it up\u201d) and an honest, explained personal answer.',
+    priority: 'Fluency on opinion answers, and adding reason and example without being asked.',
+    retry_detail: 'The Christmas answer was much smoother on the retry, and the final opinion came out more smoothly with a new point: \u201cpeople may give ordinary seats up if all the reserved seats are occupied.\u201d Tips given: \u201che\u201d not \u201cthey\u201d for Jordan; \u201cfrowned at\u201d rather than \u201ccondemned\u201d; \u201creserved seats can still be used\u201d.' }
 ];
