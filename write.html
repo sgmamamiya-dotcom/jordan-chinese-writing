@@ -144,7 +144,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 </div>
 <div class="add-online">
   <span class="row-label">📥 汪老师最新听写：</span>
-  <button class="primary" id="importWeekBtn">导入 4.8 听写字（共 42 个，已选好）</button>
+  <button class="primary" id="importWeekBtn">导入二年级 1.1 听写字（共 53 个，已选好）</button>
   <span class="online-note">只需点一次，重复点也不会重复添加</span>
 </div>
 <div class="library-tools">
@@ -531,7 +531,8 @@ async function addOnlineCharacter(){
   }catch(err){$('status').textContent='添加失败：'+err.message;$('status').className='status bad';}
 }
 
-const WEEK_SETS=[{name:'P1-汪老师4.8听写',label:'4.8',pairs:'她tā 们men 买mǎi 了le 鱼yú 肉ròu 和hé 青qīng 菜cài 提tí 着zhe 大dà 包bāo 小xiǎo 的de 东dōng 西xi 走zǒu 回huí 家jiā 皮pí 球qiú 桌zhuō 子zi 垃lā 圾jī 美měi 丽lì 开kāi 车chē 上shàng 学xué 飞fēi 机jī 生shēng 气qì 做zuò 手shǒu 工gōng 天tiān 空kōng 中zhōng'}];
+const WEEK_SETS=[{name:'P2-汪老师1.1听写',label:'P2 1.1',pairs:'星xīng 期qī 天tiān 早zǎo 上shàng 晴qíng 空kōng 万wàn 里lǐ 子zǐ 云yún 一yī 家jiā 人rén 到dào 公gōng 园yuán 游yóu 玩wán 兴xìng 高gāo 采cǎi 烈liè 大dà 惊jīng 失shī 色sè 外wài 面miàn 现xiàn 在zài 加jiā 母mǔ 亲qīn 很hěn 多duō 拿ná 出chū 合hé 适shì 对duì 不bù 起qǐ 美měi 和hé 丑chǒu 二èr 年nián 级jí 专zhuān 心xīn 听tīng 课kè'},
+{name:'P1-汪老师4.8听写',label:'4.8',pairs:'她tā 们men 买mǎi 了le 鱼yú 肉ròu 和hé 青qīng 菜cài 提tí 着zhe 大dà 包bāo 小xiǎo 的de 东dōng 西xi 走zǒu 回huí 家jiā 皮pí 球qiú 桌zhuō 子zi 垃lā 圾jī 美měi 丽lì 开kāi 车chē 上shàng 学xué 飞fēi 机jī 生shēng 气qì 做zuò 手shǒu 工gōng 天tiān 空kōng 中zhōng'}];
 async function importWeek(set){
   const st=$('status');
   try{
