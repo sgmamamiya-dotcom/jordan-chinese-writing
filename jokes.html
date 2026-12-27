@@ -42,13 +42,26 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
 // Jokes are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'jokes'), with a copy on this device.
 (function () {
   var KID = 'jordan', APP = 'jokes', LK = 'jokes_' + KID;
-  var SEED = [{ id: 'seed-jam', q: "What's your favourite jam?", a: 'A printer jam! (Told when the Canon printer got stuck, 24 Dec 2026)', t: 1798113600000 }];
+  // Jokes from Jordan's chats with Claude. They are added to the list unless Jordan removes them.
+  var D24 = Date.UTC(2026, 11, 24, 12);
+  var SEED = [
+    { id: 'seed-jam', q: "What's your favourite jam?", a: 'A printer jam! (Told when the Canon printer got stuck, 24 Dec 2026)', t: D24 },
+    { id: 'seed-wish', q: 'The printer got jammed. Claude, did your wish come true?', a: "Claude: That wasn't my wish! I only said I'd pick strawberry jam.", t: D24 + 1 },
+    { id: 'seed-coconut', q: 'The coconut song: what happens if you eat too many coconuts?', a: 'You grow into a giant who is 10 metres wide! (Claude: that person would need a very big door.)', t: D24 + 2 },
+    { id: 'seed-slippers', q: 'Did you see the fake Apple ad for ice slippers with a built-in weapon mode?', a: 'Best comment: "My mom\'s going to buy this." (The title said Apple, so it was obviously fake!)', t: D24 + 3 },
+    { id: 'seed-robot', q: 'Which job would you never let a robot do? Clue: the letter K.', a: 'Taking over and turning evil, like movie robots! (Claude guessed "looking after kids" and got stumped.)', t: D24 + 4 },
+    { id: 'seed-doorbell', q: 'How do you stop people barging in while you have a private phone call?', a: 'Put a doorbell on every bedroom door, instead of sitting on a chair against it!', t: D24 + 5 }
+  ];
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function local() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
   function keep(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) {} }
-  function fill(d) { d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : SEED.slice(); return d; }
+  function fill(d) {
+    d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : []; d.removed = Array.isArray(d.removed) ? d.removed : [];
+    SEED.forEach(function (j) { if (d.removed.indexOf(j.id) < 0 && !d.items.some(function (x) { return x.id === j.id; })) d.items.push(j); });
+    return d;
+  }
   function load() {
     var mine = fill(local());
     if (!db) return Promise.resolve(mine);
@@ -79,7 +92,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     var s = e.target.closest('[data-show]');
     if (s) { var p = $('ans-' + s.getAttribute('data-show')); if (p) { p.hidden = false; s.hidden = true; } return; }
     var d = e.target.closest('[data-del]');
-    if (d && confirm('Remove this joke?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); }).then(render); }
+    if (d && confirm('Remove this joke?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); if (id.indexOf('seed-') === 0 && x.removed.indexOf(id) < 0) x.removed.push(id); }).then(render); }
   });
   $('f').addEventListener('submit', function (e) {
     e.preventDefault();
