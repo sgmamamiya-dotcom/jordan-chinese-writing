@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jordan's Jokes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="hub.css">
+<style>
+h1{color:var(--mint)}
+form{display:grid;gap:10px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin:0 0 22px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+input{font:17px var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:12px;min-height:46px}
+button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px solid var(--ink);background:var(--mint);color:var(--ink);cursor:pointer}
+.list{display:flex;flex-direction:column;gap:14px}
+.joke{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.q{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.a{margin-top:8px}
+.a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
+.a p{margin:0;font-size:18px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
+.meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="jordan.html">← Jordan's page</a>
+  <h1>😂 Jordan's Jokes</h1>
+  <p class="hello">Write down your best jokes so you never forget them!</p>
+  <form id="f" autocomplete="off">
+    <label>Joke or question<input id="q" required maxlength="200" placeholder="e.g. What's your favourite jam?"></label>
+    <label>Answer / punchline (optional)<input id="a" maxlength="200" placeholder="e.g. A printer jam!"></label>
+    <button type="submit">＋ Add my joke</button>
+  </form>
+  <div class="list" id="list"><p class="note">Loading jokes…</p></div>
+  <p class="note" id="foot"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Jokes are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'jokes'), with a copy on this device.
+(function () {
+  var KID = 'jordan', APP = 'jokes', LK = 'jokes_' + KID;
+  var SEED = [{ id: 'seed-jam', q: "What's your favourite jam?", a: 'A printer jam! (Told when the Canon printer got stuck, 24 Dec 2026)', t: 1798113600000 }];
+  var db = null, online = false, $ = function (id) { return document.getElementById(id); };
+  try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function local() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
+  function keep(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) {} }
+  function fill(d) { d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : SEED.slice(); return d; }
+  function load() {
+    var mine = fill(local());
+    if (!db) return Promise.resolve(mine);
+    return db.from('learning_progress').select('data').eq('kid', KID).eq('app', APP).maybeSingle().then(function (r) {
+      if (r.error) throw r.error; online = true;
+      var remote = r.data ? fill(r.data.data) : null;
+      var best = remote && remote._t >= mine._t ? remote : mine; keep(best); return best;
+    }).catch(function () { online = false; return mine; });
+  }
+  function change(fn) {
+    return load().then(function (d) {
+      fn(d); d._t = Date.now(); keep(d);
+      if (!db) return d;
+      return db.from('learning_progress').upsert({ kid: KID, app: APP, data: d, updated_at: new Date().toISOString() }, { onConflict: 'kid,app' })
+        .then(function (r) { if (r.error) throw r.error; online = true; return d; }).catch(function () { online = false; return d; });
+    });
+  }
+  function render(d) {
+    var items = d.items.slice().sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    $('list').innerHTML = items.length ? items.map(function (j) {
+      return '<div class="joke"><div class="q">' + esc(j.q) + '</div>' +
+        (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">Show answer 🤭</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
+    }).join('') : '<p class="note">No jokes yet. Add your first one!</p>';
+    $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: jokes are kept on this device for now.';
+  }
+  $('list').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-show]');
+    if (s) { var p = $('ans-' + s.getAttribute('data-show')); if (p) { p.hidden = false; s.hidden = true; } return; }
+    var d = e.target.closest('[data-del]');
+    if (d && confirm('Remove this joke?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); }).then(render); }
+  });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim(), a = $('a').value.trim(); if (!q) return;
+    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; render(d); });
+  });
+  load().then(render);
+})();
+</script>
+</body>
+</html>

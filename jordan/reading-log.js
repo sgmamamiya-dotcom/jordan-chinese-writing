@@ -81,5 +81,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'First heard as “the most attractive baby dragon”; on the second try he read “He was the most excited baby dragon that ever lived” correctly. The other corrected lines were not reread.',
     evidence: 'Words heard differently from the page: “naughty” for “moody”, “running” for “riding”, “turning around” for “cutting the rope”, “rabbit circles” for “raced around in circles”. Some may be microphone errors, as Jordan said; pronunciation was not judged. He said “hippo” for the rhinoceros and needed help with the word “mane”. Bryan joined in to explain why the animals needed the dragon to cross the river, so that answer is not counted.',
     focus: 'Retell the crocodile bridge in 3 short sentences using first, then, finally. Reread the lines with moody, riding and raced.'
+  },
+  {
+    date: '2026-12-27',
+    book: 'Kung Pow Chicken #3: The Birdy Snatchers (Cyndi Marko, Branches)',
+    activity: 'Shared a book he is reading: clue game about the book, read the opening aloud, retold the plot, discussed the villain and his favourite part',
+    cs: 3,
+    org: 3,
+    flu: 2,
+    ind: 3,
+    evidence_summary: 'Read the opening aloud, including the characters\u2019 lines (\u201cI\u2019m pretty sure cats moo\u201d). Retold the plot in order: Bird Brain scores the lowest ever on the quiz show, gets revenge by turning adults into zombies (even the heroes\u2019 uncle), and they use a zapper to turn him back. Full sentence: \u201cHe should have studied more.\u201d Many repeats, e.g. \u201cmy favourite part is is is is\u201d.',
+    strength: 'Explained the story clearly and gave a sensible lesson (study more instead of taking revenge); made up a clever clue game so Claude could guess the book.',
+    priority: 'Fewer repeated words; give the reason after \u201cbecause\u201d without drifting to another idea.',
+    retry: 'Not assessed',
+    retry_detail: 'No retry was done in this session.',
+    evidence: 'Needed small nudges to use full sentences (\u201cHe could have joined the quiz again, because\u2026\u201d). Pronunciation not judged from the transcript.',
+    focus: 'Pick one favourite part and give one clear reason; practise pausing instead of repeating words.'
   }
 ];
