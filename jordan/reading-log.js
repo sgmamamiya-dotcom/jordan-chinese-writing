@@ -97,5 +97,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'No retry was done in this session.',
     evidence: 'Needed small nudges to use full sentences (\u201cHe could have joined the quiz again, because\u2026\u201d). Pronunciation not judged from the transcript.',
     focus: 'Pick one favourite part and give one clear reason; practise pausing instead of repeating words.'
+  },
+  {
+    date: '2026-12-28',
+    book: 'Non-Fiction Reading Practice, Grade 1 (p. 146): \u201cBicycles and Cars\u201d',
+    activity: 'Read-aloud, explained the difference between bicycles and cars, then discussed the environment, solar panels and new inventions',
+    cs: 3,
+    org: 3,
+    flu: 2,
+    ind: 3,
+    evidence_summary: 'Read the whole passage clearly (lost his page once and found it again). Answered the book question himself: most cars use gasoline. Explained the difference: a bicycle is moved by the person pushing the pedals, while a car uses a motor powered by gasoline. Thought further: bicycles do not release carbon dioxide; mining materials for solar panels is not eco-friendly. Repeats in long answers, e.g. \u201cat least bicycles, uh, at least bicycles, uh, at least bicycles\u201d.',
+    strength: 'Deep thinking well beyond the passage: saw that solar panels have a hidden cost (mining), and invented a playground hand crank that makes electricity.',
+    priority: 'Fewer repeated words; keep each answer to a few clear sentences.',
+    retry: 'Not assessed',
+    retry_detail: 'No retry was done in this session.',
+    evidence: 'Answered every question on his own. Pronunciation not judged from the transcript.',
+    focus: 'Summarise the passage in two sentences first, then give one opinion with one reason.'
   }
 ];

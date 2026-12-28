@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jordan's Inventions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="hub.css">
+<style>
+h1{color:var(--purple)}
+form{display:grid;gap:10px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin:0 0 22px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+input{font:17px var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:12px;min-height:46px}
+button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px solid var(--ink);background:var(--mint);color:var(--ink);cursor:pointer}
+.list{display:flex;flex-direction:column;gap:14px}
+.joke{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.q{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.a{margin-top:8px}
+.a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
+.a p{margin:0;font-size:18px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
+.meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="jordan.html">← Jordan's page</a>
+  <h1>💡 Jordan's Inventions</h1>
+  <p class="hello">Every clever idea you have, saved in one place.</p>
+  <form id="f" autocomplete="off">
+    <label>Invention name<input id="q" required maxlength="120" placeholder="e.g. Self-clearing printer"></label>
+    <label>How it works (optional)<input id="a" maxlength="400" placeholder="e.g. A fan blows the stuck paper out"></label>
+    <button type="submit">＋ Add my invention</button>
+  </form>
+  <div class="list" id="list"><p class="note">Loading inventions…</p></div>
+  <p class="note" id="foot"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Inventions are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'inventions'), with a copy on this device.
+(function () {
+  var KID = 'jordan', APP = 'inventions', LK = 'inventions_' + KID;
+  // Inventions from Jordan's chats with Claude. They are added to the list unless Jordan removes them.
+  var D = function (m, d) { return Date.UTC(2026, m - 1, d, 12); };
+  var SEED = [
+    { id: 'seed-pods', q: 'Floating travel pods', a: 'Floating carriages on tracks, some public and some you can buy. Smart lights turn green only when the next section is clear, so pods never crash into each other. Stations have parking, and there is a reverse button so you can go home. (21 Dec 2026)', t: D(12, 21) },
+    { id: 'seed-robotpet', q: 'Robot pet study buddy', a: 'A robot pet for children who are allergic to animals. It can play with you and also help with studying, with a built-in AI. (23 Dec 2026)', t: D(12, 23) },
+    { id: 'seed-doorbell', q: 'Battery-saving doorbell camera', a: 'The camera stays off and only switches on to take one photo when someone presses the bell, then saves it to the app and turns off again. (25 Dec 2026)', t: D(12, 25) },
+    { id: 'seed-printer', q: 'Self-clearing printer', a: 'When paper jams, the roof or bottom moves apart to make more space, and a blower fan pushes the paper out in one piece, so nobody has to fix it by hand. (25 Dec 2026)', t: D(12, 25) + 1 },
+    { id: 'seed-octopus', q: 'Octopus dishwashing robot', a: 'A robot that grows extra arms when needed: one for soap, one for the tap, and the rest pass the plates along to wash a billion plates fast. (25 Dec 2026)', t: D(12, 25) + 2 },
+    { id: 'seed-brain', q: 'Lie-detecting brain sensor', a: 'Instead of a lie-detecting thermometer, a sensor that reads what is happening in the brain to tell if someone is lying. (24 Dec 2026)', t: D(12, 24) },
+    { id: 'seed-crank', q: 'Playground electricity hand crank', a: 'A fun playground ride that kids pull or turn. The electricity they make goes to the power grid for HDBs, MRTs and condos, and it teaches kids where electricity comes from. (28 Dec 2026)', t: D(12, 28) },
+    { id: 'seed-solarhdb', q: 'Solar panels on more HDB blocks', a: 'Put solar panels on HDB blocks that are not used for water play areas, to make clean electricity. (28 Dec 2026)', t: D(12, 28) + 1 },
+    { id: 'seed-mining', q: 'Clean mining car', a: 'A special car designed for mining the rare materials needed for solar panels, so getting them is less polluting. (28 Dec 2026)', t: D(12, 28) + 2 }
+  ];
+  var db = null, online = false, $ = function (id) { return document.getElementById(id); };
+  try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function local() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
+  function keep(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) {} }
+  function fill(d) {
+    d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : []; d.removed = Array.isArray(d.removed) ? d.removed : [];
+    SEED.forEach(function (j) { if (d.removed.indexOf(j.id) < 0 && !d.items.some(function (x) { return x.id === j.id; })) d.items.push(j); });
+    return d;
+  }
+  function load() {
+    var mine = fill(local());
+    if (!db) return Promise.resolve(mine);
+    return db.from('learning_progress').select('data').eq('kid', KID).eq('app', APP).maybeSingle().then(function (r) {
+      if (r.error) throw r.error; online = true;
+      var remote = r.data ? fill(r.data.data) : null;
+      var best = remote && remote._t >= mine._t ? remote : mine; keep(best); return best;
+    }).catch(function () { online = false; return mine; });
+  }
+  function change(fn) {
+    return load().then(function (d) {
+      fn(d); d._t = Date.now(); keep(d);
+      if (!db) return d;
+      return db.from('learning_progress').upsert({ kid: KID, app: APP, data: d, updated_at: new Date().toISOString() }, { onConflict: 'kid,app' })
+        .then(function (r) { if (r.error) throw r.error; online = true; return d; }).catch(function () { online = false; return d; });
+    });
+  }
+  function render(d) {
+    var items = d.items.slice().sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    $('list').innerHTML = items.length ? items.map(function (j) {
+      return '<div class="joke"><div class="q">' + esc(j.q) + '</div>' +
+        (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">How it works ⚙️</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
+    }).join('') : '<p class="note">No inventions yet. Add your first one!</p>';
+    $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: inventions are kept on this device for now.';
+  }
+  $('list').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-show]');
+    if (s) { var p = $('ans-' + s.getAttribute('data-show')); if (p) { p.hidden = false; s.hidden = true; } return; }
+    var d = e.target.closest('[data-del]');
+    if (d && confirm('Remove this invention?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); if (id.indexOf('seed-') === 0 && x.removed.indexOf(id) < 0) x.removed.push(id); }).then(render); }
+  });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim(), a = $('a').value.trim(); if (!q) return;
+    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; render(d); });
+  });
+  load().then(render);
+})();
+</script>
+</body>
+</html>
