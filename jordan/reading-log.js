@@ -113,5 +113,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'No retry was done in this session.',
     evidence: 'Answered every question on his own. Pronunciation not judged from the transcript.',
     focus: 'Summarise the passage in two sentences first, then give one opinion with one reason.'
+  },
+  {
+    date: '2026-12-30',
+    book: 'Non-Fiction Reading Practice, Grade 1: \u201cFlying Airplanes\u201d',
+    activity: 'Read-aloud, guided help with comprehension question 4 (how airplanes and gliders differ), then discussion of airships, helium and noise-blocking headphones',
+    cs: 3,
+    org: 3,
+    flu: 2,
+    ind: 2,
+    evidence_summary: 'Read the whole passage clearly and asked good questions while reading (can a glider fly across the world?). For question 4 he was unsure at first; with step-by-step prompts he said airplanes have a jet engine, explained how a glider is launched (partly mixing up the passage: another airplane pulls it up) and that warm air keeps it up. Final written answer used a model sentence: \u201cAirplanes have jet engines, but gliders have no engines and use wind to fly.\u201d Repeats such as \u201cspeaker cars cars\u201d in long answers.',
+    strength: 'Curious and thoughtful: connected warm rising air to gliders, worked out heat/helium for airships, and designed noise-blocking headphones with thicker but lighter soundproof layers.',
+    priority: 'Comparison questions: practise \u201cX has…, but Y…\u201d answers on his own, using details from the passage.',
+    retry: 'Not assessed',
+    retry_detail: 'No retry; the question 4 answer was built step by step and then a short model sentence was given to copy.',
+    evidence: 'Needed guidance for question 4 (as Mum asked). Pronunciation not judged from the transcript.',
+    focus: 'Before answering a \u201chow are they different\u201d question, find one thing each has that the other doesn\u2019t, then join them with \u201cbut\u201d.'
   }
 ];

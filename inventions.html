@@ -53,7 +53,8 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     { id: 'seed-brain', q: 'Lie-detecting brain sensor', a: 'Instead of a lie-detecting thermometer, a sensor that reads what is happening in the brain to tell if someone is lying. (24 Dec 2026)', t: D(12, 24) },
     { id: 'seed-crank', q: 'Playground electricity hand crank', a: 'A fun playground ride that kids pull or turn. The electricity they make goes to the power grid for HDBs, MRTs and condos, and it teaches kids where electricity comes from. (28 Dec 2026)', t: D(12, 28) },
     { id: 'seed-solarhdb', q: 'Solar panels on more HDB blocks', a: 'Put solar panels on HDB blocks that are not used for water play areas, to make clean electricity. (28 Dec 2026)', t: D(12, 28) + 1 },
-    { id: 'seed-mining', q: 'Clean mining car', a: 'A special car designed for mining the rare materials needed for solar panels, so getting them is less polluting. (28 Dec 2026)', t: D(12, 28) + 2 }
+    { id: 'seed-mining', q: 'Clean mining car', a: 'A special car designed for mining the rare materials needed for solar panels, so getting them is less polluting. (28 Dec 2026)', t: D(12, 28) + 2 },
+    { id: 'seed-headphones', q: 'Super-quiet headphones', a: 'Headphones that block sudden noises like crying or balloons popping, which normal noise cancelling cannot. They use soundproof layers (fewer, but stronger ones, so they stay light and comfy), speakers closer to the ear, and a top volume that is set a little lower to protect your ears. (30 Dec 2026)', t: D(12, 30) }
   ];
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
