@@ -43,7 +43,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
 (function () {
   var KID = 'jordan', APP = 'jokes', LK = 'jokes_' + KID;
   // Jokes from Jordan's chats with Claude. They are added to the list unless Jordan removes them.
-  var D24 = Date.UTC(2026, 11, 24, 12), D27 = Date.UTC(2026, 11, 27, 12), D28 = Date.UTC(2026, 11, 28, 12);
+  var D24 = Date.UTC(2026, 11, 24, 12), D27 = Date.UTC(2026, 11, 27, 12), D28 = Date.UTC(2026, 11, 28, 12), D30 = Date.UTC(2026, 11, 30, 12);
   var SEED = [
     { id: 'seed-jam', q: "What's your favourite jam?", a: 'A printer jam! (Told when the Canon printer got stuck, 24 Dec 2026)', t: D24 },
     { id: 'seed-wish', q: 'The printer got jammed. Claude, did your wish come true?', a: "Claude: That wasn't my wish! I only said I'd pick strawberry jam.", t: D24 + 1 },
@@ -59,7 +59,13 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     { id: 'seed-bike', q: 'Why did the bicycle fall over?', a: 'Because it was two-tired! (Claude\u2019s joke, 28 Dec 2026)', t: D28 },
     { id: 'seed-crank', q: 'What happened when the electricity-making hand crank broke?', a: 'It was so shocked to be GETTING electricity from a battery instead of making it! (Jordan, 28 Dec 2026)', t: D28 + 1 },
     { id: 'seed-sunny', q: 'What did the solar panel say when the sun came out?', a: '\u201cYou really light up my day!\u201d (Claude, 28 Dec 2026)', t: D28 + 2 },
-    { id: 'seed-solarshock', q: 'Why did the solar panel get an electric shock?', a: 'Because the sun was so bright it fried its wires! (Jordan, 28 Dec 2026)', t: D28 + 3 }
+    { id: 'seed-solarshock', q: 'Why did the solar panel get an electric shock?', a: 'Because the sun was so bright it fried its wires! (Jordan, 28 Dec 2026)', t: D28 + 3 },
+    { id: 'seed-newnew', q: 'Why won\u2019t the old computer let Grandpa listen to music?', a: 'Because it saw a brand-new HDMI cable and thought it had the New-New-Thing virus! (Jordan, 30 Dec 2026)', t: D30 },
+    { id: 'seed-updates', q: 'Why was the HDMI cable scared to plug into the Windows 11 laptop?', a: 'Because every time it did, the laptop said \u201cPlease wait. Installing updates\u2026 1%.\u201d (Claude, 30 Dec 2026)', t: D30 + 1 },
+    { id: 'seed-nohole', q: 'Why was the HDMI cable safe from the Ultra 5 laptop?', a: 'Because the designer forgot to give it an HDMI hole! (Jordan, 30 Dec 2026)', t: D30 + 2 },
+    { id: 'seed-smarterphone', q: 'Why did the iPhone go to school?', a: 'It wanted to become a smarter phone! (Claude, 30 Dec 2026)', t: D30 + 3 },
+    { id: 'seed-tiredphone', q: 'Why was the iPhone always tired?', a: 'It never got a full charge of sleep! (Claude, 30 Dec 2026)', t: D30 + 4 },
+    { id: 'seed-throwphone', q: 'What would the most dramatic factory reset warning say?', a: '\u201cYou are about to delete all your data. Are you really sure? If you really confirm\u2026 throw away your phone!\u201d (Jordan, 30 Dec 2026)', t: D30 + 5 }
   ];
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
