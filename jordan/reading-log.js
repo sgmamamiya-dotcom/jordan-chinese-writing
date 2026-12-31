@@ -145,5 +145,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'Re-read of the \u201cunwell\u201d sentence came out smooth and made sense.',
     evidence: 'Reading only, no discussion, so sentences, organisation and fluency are Not assessed (pronunciation not judged from the transcript).',
     focus: 'Next time, after reading, say in one or two sentences what the passage was about.'
+  },
+  {
+    date: '2026-12-31',
+    book: 'Bad Kitty Goes to the Vet (Nick Bruel)',
+    activity: 'Long read-aloud of most of the book (chapters 1\u20135), chatting about the funny parts and the ending along the way',
+    cs: 3,
+    org: 3,
+    flu: 2,
+    ind: 4,
+    evidence_summary: 'Read for a long time on his own, including long lists (the top 10 things cats hate, the equipment list, the five steps) and a wanted poster full of hard words. Explained the pictures and plot as he went: \u201cIt seems like Kitty made lunch for Puppy.\u201d Asked his own question about the story: how could the judge from the dream appear in the real world? Some words were guessed or skipped (e.g. \u201cbribery\u201d, \u201csoothing\u201d, \u201cshot\u201d) and longer passages had repeats.',
+    strength: 'Stamina and enjoyment: read a whole chapter book aloud with expression and noticed the jokes and the twist (it was a rotten tooth; Kitty thought the dream was real).',
+    priority: 'Slow down on long or new words and sound them out instead of guessing.',
+    retry: 'Not assessed',
+    retry_detail: 'No retries; Claude explained a few hard words (veterinarians, bribery, soothing, shot, unconditional kindness).',
+    evidence: 'Pronunciation not judged from the transcript.',
+    focus: 'Retell the story of Bad Kitty Goes to the Vet in 4\u20135 sentences: beginning, problem, ending.'
   }
 ];
