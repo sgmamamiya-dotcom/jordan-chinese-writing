@@ -129,5 +129,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'No retry; the question 4 answer was built step by step and then a short model sentence was given to copy.',
     evidence: 'Needed guidance for question 4 (as Mum asked). Pronunciation not judged from the transcript.',
     focus: 'Before answering a \u201chow are they different\u201d question, find one thing each has that the other doesn\u2019t, then join them with \u201cbut\u201d.'
+  },
+  {
+    date: '2026-12-31',
+    book: 'Non-Fiction Reading Practice, Grade 1: passage about vets (animal scientists)',
+    activity: 'Chose a book himself and read a passage aloud (no comprehension questions); practised the word \u201cveterinarian\u201d and re-read one sentence',
+    cs: null,
+    org: null,
+    flu: null,
+    ind: 4,
+    evidence_summary: 'Picked the book and started reading on his own while Bryan finished homework. Read the whole passage and kept going past tricky words. Unsure how to say \u201cveterinarian\u201d, then said it correctly after practising it in chunks. One sentence lost its meaning on the first read; on the re-read he said \u201cVets will work to learn why the animal isn\u2019t feeling well.\u201d',
+    strength: 'Chose to read by himself without being asked, and did not give up on hard words.',
+    priority: 'Long science words: break them into chunks; re-read a sentence if it doesn\u2019t make sense.',
+    retry: 'Improved',
+    retry_detail: 'Re-read of the \u201cunwell\u201d sentence came out smooth and made sense.',
+    evidence: 'Reading only, no discussion, so sentences, organisation and fluency are Not assessed (pronunciation not judged from the transcript).',
+    focus: 'Next time, after reading, say in one or two sentences what the passage was about.'
   }
 ];
