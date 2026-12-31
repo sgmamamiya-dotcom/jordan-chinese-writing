@@ -19,6 +19,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
 .a{margin-top:8px}
 .a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
 .a p{margin:0;font-size:18px;font-weight:700}
+.how{margin:10px 0 0;padding:8px 12px;background:#F7F4FF;border-radius:12px;font-size:15px;color:var(--ink)}
 .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
 .meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
 .note{color:var(--mute);font-size:14px}
@@ -32,6 +33,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
   <form id="f" autocomplete="off">
     <label>Joke or question<input id="q" required maxlength="200" placeholder="e.g. What's your favourite jam?"></label>
     <label>Answer / punchline (optional)<input id="a" maxlength="200" placeholder="e.g. A printer jam!"></label>
+    <label>How did you make it up? (optional)<input id="hw" maxlength="200" placeholder="e.g. The printer got stuck while we were talking"></label>
     <button type="submit">＋ Add my joke</button>
   </form>
   <div class="list" id="list"><p class="note">Loading jokes…</p></div>
@@ -71,6 +73,34 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     { id: 'seed-catnap', q: 'What kind of sleep did Bad Kitty have at the vet?', a: 'A cat-nap! (Claude, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 1 },
     { id: 'seed-thinking', q: 'Why did the man never finish anything?', a: 'Because he spent his whole life saying \u201cI\u2019m still thinking\u2026\u201d: in the car, in his sleep, even to the police! (Jordan, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 2 }
   ];
+  // How each joke was made up, by joke id.
+  var HOW = {
+      "seed-jam": "Mum's Canon printer got a paper jam while we were chatting, so a “favourite jam” question turned into a printer joke.",
+      "seed-wish": "Claude had just said strawberry jam, then the printer jammed, so Jordan teased that Claude's “wish” came true.",
+      "seed-coconut": "We were talking about whether kaya is a jam and whether a coconut is a fruit, and Jordan remembered a silly coconut song.",
+      "seed-slippers": "Jordan told Claude about a funny fake ad he saw online, and spotted it was fake because of the title.",
+      "seed-robot": "Claude asked which job Jordan would never let a robot do, and Jordan turned it into a riddle with a clue.",
+      "seed-doorbell": "While fixing the Aqara doorbell, Jordan imagined doorbells on every bedroom door.",
+      "seed-catsmoo": "From reading Kung Pow Chicken: The Birdy Snatchers. Bird Brain says this after scoring zero on the quiz show.",
+      "seed-cookies": "From reading Kung Pow Chicken. Jordan used it as a clue for Claude to guess the book.",
+      "seed-quizshow": "Jordan said Bird Brain could join the quiz again, then got carried away listing how often a quiz show could happen.",
+      "seed-xray": "Talking about how Bird Brain should study instead of cheating, Jordan imagined x-ray machines at the quiz show.",
+      "seed-undone": "Jordan teased Claude again and again before showing the Birdy Snatchers book cover, like a computer warning.",
+      "seed-bike": "After reading “Bicycles and Cars”, Claude told a bicycle joke.",
+      "seed-crank": "After inventing a playground hand crank that makes electricity, Jordan made a joke about it getting a shock.",
+      "seed-sunny": "Claude's reply to Jordan's eco jokes, after we talked about solar panels.",
+      "seed-solarshock": "Jordan's own solar panel joke, after we talked about solar panels and electricity.",
+      "seed-newnew": "Jordan made up a joke about an old computer that is scared of anything new.",
+      "seed-updates": "Jordan asked Claude for an HDMI joke, so Claude used slow Windows updates.",
+      "seed-nohole": "Jordan carried on Claude's HDMI joke with a twist: the laptop had no HDMI hole at all.",
+      "seed-smarterphone": "Jordan asked Claude for iPhone jokes.",
+      "seed-tiredphone": "Jordan asked Claude for iPhone jokes.",
+      "seed-throwphone": "Talking about phone reset warnings that say “this cannot be undone”, Jordan imagined the most dramatic warning ever.",
+      "seed-feet": "We talked about why a “foot” on a measuring tape is so big; Jordan imagined kids taking off their shoes to measure.",
+      "seed-kittyfaint": "From reading Bad Kitty Goes to the Vet, where Kitty falls asleep after the vet gives her a sleepy shot.",
+      "seed-catnap": "Claude's pun after reading Bad Kitty Goes to the Vet.",
+      "seed-thinking": "Jordan kept saying “think” while looking for an invention idea, and turned it into a joke."
+  };
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -103,6 +133,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     $('list').innerHTML = items.length ? items.map(function (j) {
       return '<div class="joke"><div class="q">' + esc(j.q) + '</div>' +
         (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">Show answer 🤭</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        ((j.how || HOW[j.id]) ? '<p class="how">💡 <b>How we made it:</b> ' + esc(j.how || HOW[j.id]) + '</p>' : '') +
         '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
     }).join('') : '<p class="note">No jokes yet. Add your first one!</p>';
     $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: jokes are kept on this device for now.';
@@ -116,7 +147,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
   $('f').addEventListener('submit', function (e) {
     e.preventDefault();
     var q = $('q').value.trim(), a = $('a').value.trim(); if (!q) return;
-    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; render(d); });
+    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, how: $('hw').value.trim(), t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; $('hw').value = ''; render(d); });
   });
   load().then(render);
 })();
