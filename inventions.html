@@ -15,6 +15,8 @@ input{font:17px var(--body);padding:10px 12px;border:2px solid var(--ink);border
 button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px solid var(--ink);background:var(--mint);color:var(--ink);cursor:pointer}
 .list{display:flex;flex-direction:column;gap:14px}
 .joke{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.art{display:block;width:100%;max-width:260px;margin:0 auto 10px;background:#F7F4FF;border-radius:14px}
+.art svg{display:block;width:100%;height:auto}
 .q{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
 .a{margin-top:8px}
 .a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
@@ -38,6 +40,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
   <p class="note" id="foot"></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="inventions-art.js"></script>
 <script>
 // Inventions are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'inventions'), with a copy on this device.
 (function () {
@@ -101,7 +104,8 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
   function render(d) {
     var items = d.items.slice().sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
     $('list').innerHTML = items.length ? items.map(function (j) {
-      return '<div class="joke"><div class="q">' + esc(j.q) + '</div>' +
+      var art = (window.INVENTION_ART || {})[j.id] || (window.INVENTION_ART || {})._default || '';
+      return '<div class="joke">' + (art ? '<div class="art">' + art + '</div>' : '') + '<div class="q">' + esc(j.q) + '</div>' +
         (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">How it works ⚙️</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
         '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
     }).join('') : '<p class="note">No inventions yet. Add your first one!</p>';
