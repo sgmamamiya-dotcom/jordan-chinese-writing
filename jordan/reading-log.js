@@ -161,5 +161,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'No retries; Claude explained a few hard words (veterinarians, bribery, soothing, shot, unconditional kindness).',
     evidence: 'Pronunciation not judged from the transcript.',
     focus: 'Retell the story of Bad Kitty Goes to the Vet in 4\u20135 sentences: beginning, problem, ending.'
+  },
+  {
+    date: '2027-01-01',
+    book: 'Non-Fiction Reading Practice, Grade 1 (p. 124): \u201cBefore Ebooks\u201d',
+    activity: 'Read-aloud, then help with the comprehension questions (Q3 and Q4)',
+    cs: 3,
+    org: null,
+    flu: null,
+    ind: 3,
+    evidence_summary: 'Read the whole passage, including the dates (about 1455, 1998). Needed help with \u201cpapyrus\u201d (sent a photo, then said it correctly) and read \u201cwet clay\u201d as something else. Did Q1 and Q2 himself. For Q3 (what book might you have read hundreds of years ago?) he first just drew a book; with a hint to look back at the passage, he found \u201canimal skin\u201d himself. For Q4 he answered \u201cA device stores many e-books\u201d and was given a short model sentence to write.',
+    strength: 'Went back to the passage to find the answer once reminded, and made a clever clue game for the title.',
+    priority: 'Look back in the passage for evidence before answering (hundreds vs thousands of years ago).',
+    retry: 'Improved',
+    retry_detail: 'Q3 improved from a drawing to the passage answer (animal skins) after a hint.',
+    evidence: 'Pronunciation not judged from the transcript.',
+    focus: 'For each question, point to the sentence in the passage that gives the answer.'
   }
 ];

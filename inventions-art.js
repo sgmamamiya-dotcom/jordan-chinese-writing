@@ -105,6 +105,11 @@
 
     'seed-grandmamode': svg('<rect x="38" y="12" width="84" height="90" rx="10" fill="' + G + '" ' + K + '/><path d="M38 30h84" ' + K + '/>' +
       '<circle cx="80" cy="66" r="26" fill="' + B + '" ' + K + '/><circle cx="80" cy="66" r="16" fill="' + W + '" opacity=".6"/>' +
-      '<circle cx="104" cy="21" r="7" fill="' + M + '" ' + K + '/><text x="104" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#2B2350">GO</text>', 'Washing machine with one big button')
+      '<circle cx="104" cy="21" r="7" fill="' + M + '" ' + K + '/><text x="104" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#2B2350">GO</text>', 'Washing machine with one big button'),
+
+    'seed-cranksharpener': svg('<rect x="40" y="40" width="70" height="52" rx="10" fill="' + M + '" ' + K + '/><circle cx="75" cy="62" r="8" fill="' + D + '"/>' +
+      '<path d="M8 62h58" stroke="#FFD166" stroke-width="8" stroke-linecap="round"/><path d="M8 62l-6 0" stroke="#FF8FA3" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M110 60h16v-22" fill="none" ' + K + '/><circle cx="126" cy="34" r="6" fill="' + R + '" ' + K + '/><circle cx="92" cy="82" r="6" fill="' + Y + '" ' + K + '/>' +
+      '<path d="M132 74l-6 10h6l-5 10" fill="none" stroke="#FFA94D" stroke-width="3" stroke-linejoin="round"/>', 'Pencil sharpener charged by a hand crank')
   };
 })();
