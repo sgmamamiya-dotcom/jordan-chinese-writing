@@ -71,7 +71,8 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     { id: 'seed-feet', q: 'Why did the American class smell so bad?', a: 'They took off their shoes to practise measuring in feet: one foot, two feet, three feet\u2026 (Jordan\u2019s idea, Claude\u2019s punchline, 30 Dec 2026)', t: D30 + 6 },
     { id: 'seed-kittyfaint', q: 'Why did Bad Kitty fall asleep at the vet?', a: 'Because she fainted! (Jordan, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) },
     { id: 'seed-catnap', q: 'What kind of sleep did Bad Kitty have at the vet?', a: 'A cat-nap! (Claude, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 1 },
-    { id: 'seed-thinking', q: 'Why did the man never finish anything?', a: 'Because he spent his whole life saying \u201cI\u2019m still thinking\u2026\u201d: in the car, in his sleep, even to the police! (Jordan, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 2 }
+    { id: 'seed-thinking', q: 'Why did the man never finish anything?', a: 'Because he spent his whole life saying \u201cI\u2019m still thinking\u2026\u201d: in the car, in his sleep, even to the police! (Jordan, 31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 2 },
+    { id: 'seed-slowsite', q: 'Why is the website so slow today?', a: 'Because Bryan is doing too much daily Chinese! (Jordan, 1 Jan 2027)', t: Date.UTC(2027, 0, 1, 12) }
   ];
   // How each joke was made up, by joke id.
   var HOW = {
@@ -99,7 +100,8 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
       "seed-feet": "We talked about why a “foot” on a measuring tape is so big; Jordan imagined kids taking off their shoes to measure.",
       "seed-kittyfaint": "From reading Bad Kitty Goes to the Vet, where Kitty falls asleep after the vet gives her a sleepy shot.",
       "seed-catnap": "Claude's pun after reading Bad Kitty Goes to the Vet.",
-      "seed-thinking": "Jordan kept saying “think” while looking for an invention idea, and turned it into a joke."
+      "seed-slowsite": "Bryan opened the new Untitled page while the website felt slow and Bryan was busy with his daily Chinese practice, so Jordan blamed it on Bryan.",
+    "seed-thinking": "Jordan kept saying “think” while looking for an invention idea, and turned it into a joke."
   };
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
