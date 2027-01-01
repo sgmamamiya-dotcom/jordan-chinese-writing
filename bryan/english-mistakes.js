@@ -68,5 +68,21 @@ window.ENG_MISTAKES = [
     why: '"Rapidly" means quickly. "Fast" can be an adverb too, as in "run fast", so "fast advancing changes" means the same thing.',
     trap: 'There was no answer on the paper. "Fast" may look wrong because it has no -ly, but "fast" is both an adjective and an adverb. "Fastly" is not a word.',
     habit: 'Never leave an MCQ blank. Cross out what is clearly wrong, then choose from what is left.'
+  },
+  {
+    id: '2027-01-01-vocab-q6', date: '2027-01-01', source: 'English practice paper · Vocabulary MCQ · Q6', topic: 'Vocabulary: phrasal verbs with "drop"',
+    q: '"Is it all right with you if I ____ for a cup of coffee this evening?" Aunt Maria asked my mother.',
+    a: ['drop off', 'drop by', 'drop out', 'drop back'], c: 1, was: 0,
+    why: '"Drop by" means to make a short, casual visit. Aunt Maria wants to come over for a cup of coffee, so she is asking if she can "drop by".',
+    trap: '"Drop off" means to take someone or something to a place and leave them there ("Dad dropped me off at school"). It can also mean to fall asleep. Neither fits a visit for coffee. (Drop out = quit a course or a competition. Drop back = fall behind.)',
+    habit: 'In a phrasal verb, the small word changes the whole meaning. Put the meaning into the sentence to test it: "if I VISIT for a cup of coffee" ✓, "if I LEAVE SOMETHING for a cup of coffee" ✗.'
+  },
+  {
+    id: '2027-01-01-vocab-q10', date: '2027-01-01', source: 'English practice paper · Vocabulary MCQ · Q10', topic: 'Vocabulary: "in succession"',
+    q: 'The small boat was tossed over in the sea as one huge wave after another crashed against the rocks in ____.',
+    a: ['addition', 'repetition', 'succession', 'procession'], c: 2, was: 1,
+    why: '"In succession" means one after another, without a long break. The clue is in the sentence: "one huge wave AFTER ANOTHER".',
+    trap: '"Repetition" means doing or saying the same thing again. The waves do keep coming, so it feels close, but these are different waves following each other, and we do not say that things happen "in repetition". (In addition = also. In procession = moving along in an orderly line, like people in a parade.)',
+    habit: 'Underline the clue, then learn the whole chunk: one after another = IN SUCCESSION. Example: She won three races in succession.'
   }
 ];
