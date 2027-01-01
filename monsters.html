@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jordan's Monsters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="hub.css">
+<style>
+h1{color:#E5484D}
+form{display:grid;gap:10px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin:0 0 22px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+input{font:17px var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:12px;min-height:46px}
+button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px solid var(--ink);background:var(--mint);color:var(--ink);cursor:pointer}
+.list{display:flex;flex-direction:column;gap:14px}
+.joke{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.art{display:block;width:100%;max-width:260px;margin:0 auto 10px;background:#F7F4FF;border-radius:14px}
+.art svg{display:block;width:100%;height:auto}
+.q{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.a{margin-top:8px}
+.a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
+.a p{margin:0;font-size:18px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
+.meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="jordan.html">← Jordan's page</a>
+  <h1>👾 Jordan's Monsters</h1>
+  <p class="hello">Monster ideas for your Minecraft mods (MCreator). Add a new one any time!</p>
+  <form id="f" autocomplete="off">
+    <label>Monster name<input id="q" required maxlength="120" placeholder="e.g. The Painting of Death"></label>
+    <label>What it does (optional)<input id="a" maxlength="400" placeholder="e.g. Looks like a normal painting, but attacks when you walk past"></label>
+    <button type="submit">＋ Add my monster</button>
+  </form>
+  <div class="list" id="list"><p class="note">Loading monsters…</p></div>
+  <p class="note" id="foot"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Inventions are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'monsters'), with a copy on this device.
+(function () {
+  var KID = 'jordan', APP = 'monsters', LK = 'monsters_' + KID;
+  // Monster ideas from Jordan's chats with Claude. They are added to the list unless Jordan removes them.
+  var SEED = [
+    { id: 'seed-painting', q: 'The Spooky Painting', a: 'Looks just like a normal painting of a house with a tree beside it, hanging in a museum. But if you keep looking at it while you walk past, it comes alive and attacks! Idea for an MCreator mod, not made yet. (1 Jan 2027)', t: Date.UTC(2027, 0, 1, 12) }
+  ];
+  var MONSTER_ART = {
+    _default: '<svg viewBox="0 0 160 110" role="img" aria-label="Monster" xmlns="http://www.w3.org/2000/svg"><path d="M46 96V48a34 34 0 0 1 68 0v48l-11-8-11 8-12-8-12 8-11-8z" fill="#A78BFA" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/><circle cx="66" cy="50" r="9" fill="#fff" stroke="#2B2350" stroke-width="3"/><circle cx="94" cy="50" r="9" fill="#fff" stroke="#2B2350" stroke-width="3"/><circle cx="68" cy="52" r="4" fill="#2B2350"/><circle cx="92" cy="52" r="4" fill="#2B2350"/><path d="M68 72q12 8 24 0" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round"/><path d="M56 22l-6-12M104 22l6-12" stroke="#2B2350" stroke-width="3" stroke-linecap="round"/></svg>',
+    'seed-painting': '<svg viewBox="0 0 160 110" role="img" aria-label="Spooky painting" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="14" width="92" height="80" fill="#FFD166" stroke="#2B2350" stroke-width="3"/><rect x="44" y="24" width="72" height="60" fill="#8ECAE6"/><path d="M44 84h72" stroke="#7BD389" stroke-width="10"/><path d="M60 78V58l14-12 14 12v20z" fill="#FF8FA3" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/><path d="M100 78V56" stroke="#2B2350" stroke-width="4"/><circle cx="100" cy="50" r="10" fill="#7BD389" stroke="#2B2350" stroke-width="3"/><circle cx="68" cy="64" r="3" fill="#E5484D"/><circle cx="80" cy="64" r="3" fill="#E5484D"/><path d="M130 40l12-6M132 54h14M130 68l12 6" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
+  var db = null, online = false, $ = function (id) { return document.getElementById(id); };
+  try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function local() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
+  function keep(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) {} }
+  function fill(d) {
+    d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : []; d.removed = Array.isArray(d.removed) ? d.removed : [];
+    SEED.forEach(function (j) { if (d.removed.indexOf(j.id) < 0 && !d.items.some(function (x) { return x.id === j.id; })) d.items.push(j); });
+    return d;
+  }
+  function load() {
+    var mine = fill(local());
+    if (!db) return Promise.resolve(mine);
+    return db.from('learning_progress').select('data').eq('kid', KID).eq('app', APP).maybeSingle().then(function (r) {
+      if (r.error) throw r.error; online = true;
+      var remote = r.data ? fill(r.data.data) : null;
+      var best = remote && remote._t >= mine._t ? remote : mine; keep(best); return best;
+    }).catch(function () { online = false; return mine; });
+  }
+  function change(fn) {
+    return load().then(function (d) {
+      fn(d); d._t = Date.now(); keep(d);
+      if (!db) return d;
+      return db.from('learning_progress').upsert({ kid: KID, app: APP, data: d, updated_at: new Date().toISOString() }, { onConflict: 'kid,app' })
+        .then(function (r) { if (r.error) throw r.error; online = true; return d; }).catch(function () { online = false; return d; });
+    });
+  }
+  function render(d) {
+    var items = d.items.slice().sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    $('list').innerHTML = items.length ? items.map(function (j) {
+      var art = MONSTER_ART[j.id] || MONSTER_ART._default;
+      return '<div class="joke">' + (art ? '<div class="art">' + art + '</div>' : '') + '<div class="q">' + esc(j.q) + '</div>' +
+        (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">What it does 👀</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
+    }).join('') : '<p class="note">No monsters yet. Add your first one!</p>';
+    $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: monsters are kept on this device for now.';
+  }
+  $('list').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-show]');
+    if (s) { var p = $('ans-' + s.getAttribute('data-show')); if (p) { p.hidden = false; s.hidden = true; } return; }
+    var d = e.target.closest('[data-del]');
+    if (d && confirm('Remove this monster?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); if (id.indexOf('seed-') === 0 && x.removed.indexOf(id) < 0) x.removed.push(id); }).then(render); }
+  });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim(), a = $('a').value.trim(); if (!q) return;
+    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; render(d); });
+  });
+  load().then(render);
+})();
+</script>
+</body>
+</html>
