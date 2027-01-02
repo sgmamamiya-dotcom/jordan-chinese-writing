@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jordan's Funny Ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="hub.css">
+<style>
+h1{color:#E5484D}
+form{display:grid;gap:10px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin:0 0 22px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+input{font:17px var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:12px;min-height:46px}
+button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px solid var(--ink);background:var(--mint);color:var(--ink);cursor:pointer}
+.list{display:flex;flex-direction:column;gap:14px}
+.joke{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 var(--ink)}
+.art{display:block;width:100%;max-width:260px;margin:0 auto 10px;background:#F7F4FF;border-radius:14px}
+.art svg{display:block;width:100%;height:auto}
+.q{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.a{margin-top:8px}
+.a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
+.a p{margin:0;font-size:18px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
+.meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="jordan.html">← Jordan's page</a>
+  <h1>😂 Jordan's Funny Ideas</h1>
+  <p class="hello">Silly ideas that make us laugh. Add a new one any time!</p>
+  <form id="f" autocomplete="off">
+    <label>Funny idea<input id="q" required maxlength="120" placeholder="e.g. Titanium underwear"></label>
+    <label>Tell more (optional)<input id="a" maxlength="400" placeholder="e.g. Strong like armour, but maybe not comfy"></label>
+    <button type="submit">＋ Add my funny idea</button>
+  </form>
+  <div class="list" id="list"><p class="note">Loading funny ideas…</p></div>
+  <p class="note" id="foot"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Inventions are saved online in the existing Supabase table learning_progress (kid 'jordan', app 'funnyideas'), with a copy on this device.
+(function () {
+  var KID = 'jordan', APP = 'funnyideas', LK = 'funnyideas_' + KID;
+  // Funny ideas from Jordan's chats with Claude. They are added to the list unless Jordan removes them.
+  var SEED = [
+    { id: 'seed-tiunderwear', q: 'Titanium underwear', a: 'Made of solid titanium it would be stiff, cold and clanky, like wearing armour! Made of super-thin titanium threads it might work... but maybe not comfy. (2 Jan 2027)', t: Date.UTC(2027, 0, 2, 3) }
+  ];
+  var IDEA_ART = {
+    _default: '<svg viewBox="0 0 160 110" role="img" aria-label="Laughing face" xmlns="http://www.w3.org/2000/svg"><circle cx="80" cy="55" r="40" fill="#FFD166" stroke="#2B2350" stroke-width="3"/><path d="M60 46q6-8 12 0M88 46q6-8 12 0" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round"/><path d="M58 62q22 26 44 0z" fill="#fff" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/><path d="M52 54q-4 8 0 12M108 54q4 8 0 12" stroke="#8ECAE6" stroke-width="4" stroke-linecap="round"/></svg>',
+    'seed-tiunderwear': '<svg viewBox="0 0 160 110" role="img" aria-label="Shiny metal underwear" xmlns="http://www.w3.org/2000/svg"><path d="M36 28h88l-6 22q-14 4-22 34H64q-8-30-22-34z" fill="#C9CED6" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/><path d="M36 28h88v10H36z" fill="#9AA3AF" stroke="#2B2350" stroke-width="3"/><circle cx="48" cy="33" r="2.5" fill="#2B2350"/><circle cx="64" cy="33" r="2.5" fill="#2B2350"/><circle cx="80" cy="33" r="2.5" fill="#2B2350"/><circle cx="96" cy="33" r="2.5" fill="#2B2350"/><circle cx="112" cy="33" r="2.5" fill="#2B2350"/><path d="M58 50l8 -6M92 48l8 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="132" y="24" font-size="14" fill="#E5484D">CLANK!</text></svg>'
+  };
+  var db = null, online = false, $ = function (id) { return document.getElementById(id); };
+  try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function local() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
+  function keep(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) {} }
+  function fill(d) {
+    d = d || {}; d._t = d._t || 0; d.items = Array.isArray(d.items) ? d.items : []; d.removed = Array.isArray(d.removed) ? d.removed : [];
+    SEED.forEach(function (j) { if (d.removed.indexOf(j.id) < 0 && !d.items.some(function (x) { return x.id === j.id; })) d.items.push(j); });
+    return d;
+  }
+  function load() {
+    var mine = fill(local());
+    if (!db) return Promise.resolve(mine);
+    return db.from('learning_progress').select('data').eq('kid', KID).eq('app', APP).maybeSingle().then(function (r) {
+      if (r.error) throw r.error; online = true;
+      var remote = r.data ? fill(r.data.data) : null;
+      var best = remote && remote._t >= mine._t ? remote : mine; keep(best); return best;
+    }).catch(function () { online = false; return mine; });
+  }
+  function change(fn) {
+    return load().then(function (d) {
+      fn(d); d._t = Date.now(); keep(d);
+      if (!db) return d;
+      return db.from('learning_progress').upsert({ kid: KID, app: APP, data: d, updated_at: new Date().toISOString() }, { onConflict: 'kid,app' })
+        .then(function (r) { if (r.error) throw r.error; online = true; return d; }).catch(function () { online = false; return d; });
+    });
+  }
+  function render(d) {
+    var items = d.items.slice().sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    $('list').innerHTML = items.length ? items.map(function (j) {
+      var art = IDEA_ART[j.id] || IDEA_ART._default;
+      return '<div class="joke">' + (art ? '<div class="art">' + art + '</div>' : '') + '<div class="q">' + esc(j.q) + '</div>' +
+        (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">Tell me more 👀</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
+    }).join('') : '<p class="note">No funny ideas yet. Add your first one!</p>';
+    $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: funny ideas are kept on this device for now.';
+  }
+  $('list').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-show]');
+    if (s) { var p = $('ans-' + s.getAttribute('data-show')); if (p) { p.hidden = false; s.hidden = true; } return; }
+    var d = e.target.closest('[data-del]');
+    if (d && confirm('Remove this funny idea?')) { var id = d.getAttribute('data-del'); change(function (x) { x.items = x.items.filter(function (j) { return j.id !== id; }); if (id.indexOf('seed-') === 0 && x.removed.indexOf(id) < 0) x.removed.push(id); }).then(render); }
+  });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim(), a = $('a').value.trim(); if (!q) return;
+    change(function (x) { x.items.push({ id: 'j' + Date.now().toString(36), q: q, a: a, t: Date.now() }); }).then(function (d) { $('q').value = ''; $('a').value = ''; render(d); });
+  });
+  load().then(render);
+})();
+</script>
+</body>
+</html>
