@@ -177,5 +177,21 @@ window.JORDAN_READING_LOG = [
     retry_detail: 'Q3 improved from a drawing to the passage answer (animal skins) after a hint.',
     evidence: 'Pronunciation not judged from the transcript.',
     focus: 'For each question, point to the sentence in the passage that gives the answer.'
+  },
+  {
+    date: '2027-01-02',
+    book: 'Non-Fiction Reading Practice (p. 178\u2013179, Pottery): \u201cMaking Clay Art\u201d',
+    activity: 'Title clue game, read-aloud of the last part, own summary of the first two parts, then checking his written answers',
+    cs: 3,
+    org: 4,
+    flu: null,
+    ind: 4,
+    evidence_summary: 'Read the last section aloud (\u201cPotters fire their works of art in large ovens called kilns. A kiln makes the pottery hard and also bakes the glaze.\u201d). Summarised the first two parts in his own words: \u201cThe potters use clay and they use water to make the clay soft, so it\u2019s easier\u201d; glaze adds colour and some glazes make it smooth too, \u201clike a two in one\u201d. Said \u201clace\u201d for \u201cglaze\u201d once. Did all four questions on his own: Q1 A and Q2 C correct; Q4 \u201cA kiln makes the pottery hard\u201d correct; Q3 (how potters add colour) he wrote \u201cThis paint is called glaze\u201d, which names the paint but doesn\u2019t say how.',
+    strength: 'Noticed that each question matches one part of the passage, and summarised the passage in the right order.',
+    priority: 'Answer exactly what the question asks (a \u201chow\u201d question needs an action, e.g. \u201cThey paint on glaze.\u201d).',
+    retry: 'Not assessed',
+    retry_detail: 'Given a short model answer for Q3 (\u201cThey paint on glaze.\u201d); no rewrite heard.',
+    evidence: 'Pronunciation not judged from the transcript.',
+    focus: 'Before writing, underline the question word (how / why / what) and start the answer to match it.'
   }
 ];
