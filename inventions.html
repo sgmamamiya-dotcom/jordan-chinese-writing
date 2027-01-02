@@ -21,6 +21,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
 .a{margin-top:8px}
 .a button{font-size:15px;min-height:38px;padding:0 16px;background:var(--yellow)}
 .a p{margin:0;font-size:18px;font-weight:700}
+.spec{margin-top:8px;background:#EEF6FF;border-radius:12px;padding:8px 12px;font-size:15px}
 .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
 .meta button{font-size:13px;min-height:30px;padding:0 12px;background:#fff;border-width:2px;border-color:#C9C2E3;color:var(--mute)}
 .note{color:var(--mute);font-size:14px}
@@ -74,8 +75,12 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
     { id: 'seed-preheat', q: 'Pre-heat button for the water dispenser', a: 'The instant water dispenser says \u201c3-second heating\u201d, but hot water still comes out slowly at first while the heater warms up. Add a heating button next to the cooling one that warms the water in the tank ahead of time, so 95\u00b0C water pours out at full speed straight away. (31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 3 },
     { id: 'seed-grandmamode', q: 'Washing machine \u201cGrandma mode\u201d', a: 'New washing machines save water and electricity, but they have so many buttons that some grandparents keep using their old ones. Grandma mode is a setting you switch on: one big, easy button that just does a normal wash. Younger people can still use all the fancy buttons. (31 Dec 2026)', t: Date.UTC(2026, 11, 31, 12) + 4 },
     { id: 'seed-cranksharpener', q: 'Hand-crank power sharpener', a: 'For people who like turning a handle: you turn a crank to charge the sharpener\u2019s battery, then put your pencil in and press a button, and the motor sharpens it. Fun like a manual one, easy like an electric one, and no plug needed. (1 Jan 2027)', t: Date.UTC(2027, 0, 1, 12) },
-    { id: 'seed-tinypc', q: 'Tiny 25-disk desktop', a: 'A mini desktop PC, as small as Jordan\u2019s own little NUC-style computer, but it can hold up to 25 disks inside! Lots and lots of storage in a box you can hide under the desk. Dream parts: the AMD Ryzen 7 9850X3D (one of the best gaming CPUs right now) and 64 GB of fast DDR5 RAM. It would need a super cooler to stay cool in such a tiny box! (2 Jan 2027)', t: Date.UTC(2027, 0, 2, 3) }
+    { id: 'seed-tinypc', q: 'Tiny 25-disk desktop', a: 'A mini desktop PC, as small as Jordan\u2019s own little NUC-style computer, but it can hold up to 25 disks inside! Lots and lots of storage in a box you can hide under the desk. (2 Jan 2027)', t: Date.UTC(2027, 0, 2, 3) }
   ];
+  // For computer inventions: a note on how good the CPU and RAM are.
+  var SPECS = {
+    'seed-tinypc': 'CPU: AMD Ryzen 7 9850X3D, one of the best gaming chips right now (8 cores, 16 threads, a huge cache for fast games) \u2b50\u2b50\u2b50\u2b50\u2b50. RAM: 64 GB of fast DDR5, more than most gaming PCs \u2b50\u2b50\u2b50\u2b50\u2b50. Watch out: such a tiny box would need a super cooler!'
+  };
   var db = null, online = false, $ = function (id) { return document.getElementById(id); };
   try { db = window.supabase.createClient('https://uscpgatqeeqejbwnvyoh.supabase.co', 'sb_publishable_Tc5qBurC5SnTyNjB2jtA2A_jFs9T3og'); } catch (e) {}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -109,6 +114,7 @@ button{font:700 17px var(--body);min-height:48px;border-radius:999px;border:3px 
       var art = (window.INVENTION_ART || {})[j.id] || (window.INVENTION_ART || {})._default || '';
       return '<div class="joke">' + (art ? '<div class="art">' + art + '</div>' : '') + '<div class="q">' + esc(j.q) + '</div>' +
         (j.a ? '<div class="a"><button type="button" data-show="' + esc(j.id) + '">How it works ⚙️</button><p hidden id="ans-' + esc(j.id) + '">' + esc(j.a) + '</p></div>' : '') +
+        (SPECS[j.id] ? '<div class="spec">💻 <b>How good are the CPU and RAM?</b> ' + esc(SPECS[j.id]) + '</div>' : '') +
         '<div class="meta"><span>' + new Date(j.t || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span><button type="button" data-del="' + esc(j.id) + '">Remove</button></div></div>';
     }).join('') : '<p class="note">No inventions yet. Add your first one!</p>';
     $('foot').textContent = online ? '☁️ Saved online.' : '⚠️ Offline: inventions are kept on this device for now.';
