@@ -110,6 +110,12 @@
     'seed-cranksharpener': svg('<rect x="40" y="40" width="70" height="52" rx="10" fill="' + M + '" ' + K + '/><circle cx="75" cy="62" r="8" fill="' + D + '"/>' +
       '<path d="M8 62h58" stroke="#FFD166" stroke-width="8" stroke-linecap="round"/><path d="M8 62l-6 0" stroke="#FF8FA3" stroke-width="8" stroke-linecap="round"/>' +
       '<path d="M110 60h16v-22" fill="none" ' + K + '/><circle cx="126" cy="34" r="6" fill="' + R + '" ' + K + '/><circle cx="92" cy="82" r="6" fill="' + Y + '" ' + K + '/>' +
-      '<path d="M132 74l-6 10h6l-5 10" fill="none" stroke="#FFA94D" stroke-width="3" stroke-linejoin="round"/>', 'Pencil sharpener charged by a hand crank')
+      '<path d="M132 74l-6 10h6l-5 10" fill="none" stroke="#FFA94D" stroke-width="3" stroke-linejoin="round"/>', 'Pencil sharpener charged by a hand crank'),
+
+    'seed-tinypc': svg('<rect x="30" y="30" width="100" height="56" rx="8" fill="' + D + '" ' + K + '/>' +
+      '<rect x="40" y="40" width="80" height="30" rx="3" fill="' + G + '"/>' +
+      '<path d="M45 44v22M51 44v22M57 44v22M63 44v22M69 44v22M75 44v22M81 44v22M87 44v22M93 44v22M99 44v22M105 44v22M111 44v22M117 44v22" stroke="' + M + '" stroke-width="3"/>' +
+      '<circle cx="118" cy="78" r="4" fill="#4C8DFF"/><rect x="40" y="75" width="14" height="6" rx="2" fill="' + W + '"/>' +
+      '<text x="80" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#2B2350">25 disks!</text>', 'Tiny desktop PC packed with 25 disks')
   };
 })();
